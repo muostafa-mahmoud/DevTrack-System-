@@ -2,9 +2,12 @@
   "ExpandedNodes": [
     "",
     "\\Controllers",
+    "\\Data",
     "\\Views",
-    "\\Views\\Profile",
-    "\\Views\\Shared"
+    "\\Views\\Admin",
+    "\\Views\\Home",
+    "\\Views\\Profile"
   ],
+  "SelectedNode": "\\Controllers\\HomeController.cs",
   "PreviewInSolutionExplorer": false
 }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using DevTrackSystem.Data;
+using DevTrackSystem.Models;
 using DevTrackSystem.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,14 +13,21 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Register Identity for Authentication (FR-07)
-builder.Services.AddDefaultIdentity<DevTrackSystem.Models.ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+// FIX: Use AddIdentity instead of AddDefaultIdentity to work with your custom AuthController
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options => {
+    options.Password.RequireDigit = false;
+    options.Password.RequiredLength = 3; // Low security for testing
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireLowercase = false;
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Auth/Login";
+    options.AccessDeniedPath = "/Auth/AccessDenied";
 });
 
 // Register Custom Services
@@ -27,18 +35,23 @@ builder.Services.AddScoped<IProgressService, ProgressService>();
 
 var app = builder.Build();
 
+// SEED DATA: Roles and Admin User
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     try
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
+        // Initialize your basic DB tables
         DbInitializer.Initialize(context);
+
+        // Seed Roles (Admin/Student) and Admin User
+        await DbSeeder.SeedDefaultUserAndRoles(services);
     }
     catch (System.Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred creating the DB.");
+        logger.LogError(ex, "An error occurred during DB seeding.");
     }
 }
 
@@ -51,7 +64,6 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
 app.UseRouting();
 
 app.UseAuthentication();
