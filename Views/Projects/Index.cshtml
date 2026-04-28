@@ -1,0 +1,65 @@
+@model IEnumerable<DevTrackSystem.Models.Project>
+@{
+    ViewData["Title"] = "Your Projects";
+}
+
+<div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2rem;">Projects</h1>
+    <p class="text-muted">Apply your knowledge. Submit links to your hosted projects or repositories.</p>
+</div>
+
+<div class="projects-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem;">
+    @if(Model == null || !Model.Any())
+    {
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 4rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🚀</div>
+            <h3>Keep learning!</h3>
+            <p class="text-muted">Projects will appear here once you advance in your roadmap.</p>
+        </div>
+    }
+    else
+    {
+        foreach (var project in Model)
+        {
+            <div class="card project-card" style="display: flex; flex-direction: column;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.25rem;">@project.Title</h3>
+                    @if (project.IsSubmitted)
+                    {
+                        <span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 500;">Submitted</span>
+                    }
+                    else
+                    {
+                        <span style="background: rgba(234, 179, 8, 0.2); color: #facc15; padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 500;">Pending</span>
+                    }
+                </div>
+                
+                <p class="text-muted" style="margin-bottom: 2rem; flex-grow: 1;">Complete all core roadmap tasks to gather the skills required for this project.</p>
+                
+                @if (project.IsSubmitted)
+                {
+                    <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: auto;">
+                        <span class="text-muted" style="font-size: 0.9rem;">Your Submission:</span>
+                        <a href="@project.SubmissionUrl" target="_blank" style="color: var(--accent-blue); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px;">@project.SubmissionUrl</a>
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="SubmitProject" method="post" style="margin-top: auto;">
+                        <input type="hidden" name="projectId" value="@project.Id" />
+                        <div class="form-group">
+                            <input type="url" class="form-control" name="submissionUrl" placeholder="https://github.com/..." required />
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Project</button>
+                    </form>
+                }
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        gsap.from(".project-card", { y: 40, opacity: 0, duration: 0.6, stagger: 0.15, ease: "power2.out" });
+    </script>
+}

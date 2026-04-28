@@ -1,0 +1,61 @@
+@model IEnumerable<DevTrackSystem.Models.SoftSkill>
+@{
+    ViewData["Title"] = "Soft Skills Module";
+    var userSoftSkills = ViewBag.UserSoftSkills as List<DevTrackSystem.Models.UserSoftSkill> ?? new List<DevTrackSystem.Models.UserSoftSkill>();
+}
+
+<div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2rem;">Soft Skills Hub</h1>
+    <p class="text-muted">Develop the communication and teamwork skills essential for modern engineering.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+    @if(Model == null || !Model.Any())
+    {
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 4rem;">
+            <h3>Modules are being prepared</h3>
+            <p class="text-muted">Check back later for new soft skills content.</p>
+        </div>
+    }
+    else
+    {
+        foreach (var skill in Model)
+        {
+            var isCompleted = userSoftSkills.Any(s => s.SoftSkillId == skill.Id && s.IsCompleted);
+            
+            <div class="card skill-card" style="display:flex; flex-direction: column;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                    <h3 style="font-size: 1.15rem; width: 80%;">@skill.Title</h3>
+                    @if(isCompleted)
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    }
+                    else
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    }
+                </div>
+                
+                <p class="text-muted" style="font-size: 0.95rem; margin-bottom: 1.5rem; flex-grow: 1;">Complete the reading and mini-quiz to earn this badge.</p>
+                
+                @if(isCompleted)
+                {
+                    <button class="btn btn-outline" style="width: 100%; color: #4ade80; border-color: #4ade80;" disabled>Completed</button>
+                }
+                else
+                {
+                    <form asp-action="CompleteSkill" method="post">
+                        <input type="hidden" name="skillId" value="@skill.Id" />
+                        <button type="submit" class="btn btn-outline" style="width: 100%;">Mark as Complete</button>
+                    </form>
+                }
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        gsap.from(".skill-card", { y: 20, opacity: 0, duration: 0.5, stagger: 0.1, ease: "power2.out" });
+    </script>
+}

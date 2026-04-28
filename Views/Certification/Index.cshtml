@@ -1,0 +1,71 @@
+@model DevTrackSystem.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Your Certification";
+    bool canCertify = ViewBag.CanCertify ?? false;
+    double progress = ViewBag.Progress ?? 0;
+}
+
+<div style="text-align: center; margin-bottom: 2rem;">
+    <h1 style="font-size: 2rem;">Certification Hub</h1>
+</div>
+
+@if (!canCertify)
+{
+    <div class="card" style="max-width: 600px; margin: 0 auto; text-align: center; padding: 4rem;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted" style="margin-bottom: 1rem;"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg>
+        <h3 style="margin-bottom: 1rem;">Not quite there yet!</h3>
+        <p class="text-muted" style="margin-bottom: 2rem;">You need to complete 100% of your track to receive the certificate. Your current progress is @(Math.Round(progress))%.</p>
+        <a href="/Dashboard" class="btn btn-primary" style="padding: 10px 24px;">Return to Dashboard</a>
+    </div>
+}
+else
+{
+    <div class="card cert-card" style="max-width: 800px; margin: 0 auto; padding: 4rem; text-align: center; background: linear-gradient(135deg, var(--bg-card), #0f172a); border: 2px solid var(--accent-blue); position: relative; overflow: hidden;">
+        <div style="position: absolute; top: -50px; left: -50px; width: 200px; height: 200px; background: var(--accent-purple); filter: blur(100px); opacity: 0.3;"></div>
+        <div style="position: absolute; bottom: -50px; right: -50px; width: 200px; height: 200px; background: var(--accent-blue); filter: blur(100px); opacity: 0.3;"></div>
+        
+        <div style="position: relative; z-index: 2;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1.5rem;"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
+            <h2 style="font-size: 2.5rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.5rem; color: var(--text-main);">Certificate of Completion</h2>
+            <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 3rem;">This acknowledges that</p>
+            
+            <h1 style="font-size: 3.5rem; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem; font-style: italic;">@Model.Name</h1>
+            
+            <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 3rem; max-width: 500px; margin-left: auto; margin-right: auto;">
+                Has successfully completed all technical and soft skill modules within the DevTrack Mentorship system.
+            </p>
+            
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4rem;">
+                <div style="text-align: left; border-top: 1px solid var(--text-muted); padding-top: 8px; width: 200px;">
+                    <span class="text-muted" style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Date</span>
+                    <div style="font-weight: 500;">@DateTime.Now.ToString("MMMM dd, yyyy")</div>
+                </div>
+                <div style="text-align: center;">
+                    <button class="btn btn-primary" onclick="window.print()" id="print-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect width="12" height="8" x="6" y="14"></rect></svg>
+                        Download PDF
+                    </button>
+                </div>
+                <div style="text-align: right; border-top: 1px solid var(--text-muted); padding-top: 8px; width: 200px;">
+                    <span class="text-muted" style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Director</span>
+                    <div style="font-weight: 500; font-family: cursive;">DevTrack Admin</div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    @@media print {
+        body * { visibility: hidden; }
+        .cert-card, .cert-card * { visibility: visible; }
+        .cert-card { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; justify-content: center; transform: scale(1)!important; }
+        #print-btn, .sidebar, .topbar { display: none !important; }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        gsap.from(".cert-card", { scale: 0.9, opacity: 0, duration: 1, ease: "elastic.out(1, 0.7)" });
+    </script>
+}

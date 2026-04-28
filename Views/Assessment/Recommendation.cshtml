@@ -1,0 +1,67 @@
+@model IEnumerable<DevTrackSystem.Models.UserTrack>
+@{
+    ViewData["Title"] = "Your Recommended Tracks";
+    var bestMatch = Model.FirstOrDefault();
+    var otherMatches = Model.Skip(1).ToList();
+}
+
+<div style="text-align: center; margin-bottom: 3rem;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Your Personalized Matches</h1>
+    <p class="text-muted" style="font-size: 1.1rem;">Based on your answers, here are the paths we recommend for you.</p>
+</div>
+
+@if (bestMatch != null && bestMatch.Track != null)
+{
+    <div class="card best-match-card" style="max-width: 800px; margin: 0 auto 3rem; background: linear-gradient(to bottom right, var(--bg-card), #1e1b4b); border: 1px solid var(--accent-purple);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+            <div>
+                <span style="background: rgba(139, 92, 246, 0.2); color: #a78bfa; padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Top Recommendation</span>
+                <h2 style="font-size: 2rem; margin-top: 1rem;">@bestMatch.Track.Name</h2>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 3rem; font-weight: 700; color: var(--text-main); line-height: 1;">@bestMatch.MatchScore%</div>
+                <div class="text-muted" style="font-size: 0.9rem;">Match Score</div>
+            </div>
+        </div>
+        
+        <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem;">@bestMatch.Track.Description</p>
+        
+        <form method="post" asp-action="LockTrack">
+            <input type="hidden" name="trackId" value="@bestMatch.Track.Id" />
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                Lock This Track
+            </button>
+        </form>
+    </div>
+}
+
+<div style="max-width: 800px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    @foreach(var match in otherMatches)
+    {
+        if (match.Track != null)
+        {
+            <div class="card secondary-match-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                        <h3 style="font-size: 1.2rem;">@match.Track.Name</h3>
+                        <span style="color: var(--text-main); font-weight: 600;">@match.MatchScore% Match</span>
+                    </div>
+                    <p class="text-muted" style="font-size: 0.95rem; margin-bottom: 1.5rem;">@match.Track.Description</p>
+                </div>
+                
+                <form method="post" asp-action="LockTrack">
+                    <input type="hidden" name="trackId" value="@match.Track.Id" />
+                    <button type="submit" class="btn btn-outline" style="width: 100%;">Select Track</button>
+                </form>
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        gsap.from(".best-match-card", { y: 30, opacity: 0, duration: 0.8, ease: "power3.out" });
+        gsap.from(".secondary-match-card", { y: 30, opacity: 0, duration: 0.6, stagger: 0.15, delay: 0.3, ease: "power2.out" });
+    </script>
+}

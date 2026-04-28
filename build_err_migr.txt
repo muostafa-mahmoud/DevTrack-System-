@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\Program.cs(4,22): error CS0234: The type or namespace name 'Services' does not exist in the namespace 'DevTrackSystem' (are you missing an assembly reference?) [G:\University\MUST\Semester 4\software\Project\DevTrackSystem\DevTrackSystem.csproj]
+
+Build FAILED.
+
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\Program.cs(4,22): error CS0234: The type or namespace name 'Services' does not exist in the namespace 'DevTrackSystem' (are you missing an assembly reference?) [G:\University\MUST\Semester 4\software\Project\DevTrackSystem\DevTrackSystem.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:02.17
