@@ -1,24 +1,41 @@
-#DevTrack
-DevTrack is a career-transition platform designed for aspiring software developers. It bridges the gap between academic theory and industry employment through automated, data-driven mentorship.
+🚀 DevTrack: Intelligent Career Architect
+DevTrack is a full-stack mentoring ecosystem built to automate the transition from student to Junior Developer. It replaces generic learning with a Data-Driven Recommendation Engine and Gated Progression Logic.
 
-Core Features:
+🏗 System Architecture
+The system follows a Clean Architecture pattern using C# / .NET with an MVC (Model-View-Controller) implementation to ensure separation of concerns and scalability.
 
-Preference Assessment: Evaluates student aptitudes and interests via an initial survey to recommend optimal technical specializations.
+Core Modules
+Assessment Engine: A logic-based survey module that processes user inputs to calculate "Track Affinity Scores."
 
-Dynamic Roadmaps: Automatically generates a sequential learning path, breaking down the chosen track into actionable tasks.
+Roadmap Generator: A dynamic content delivery system that fetches sequential learning modules based on the selected career path.
 
-Project-Based Progression: Mandates the completion of practical projects to ensure applied learning rather than passive reading.
+Submission & Validation: A progress-tracking module where students submit project artifacts (links/files) for milestone verification.
 
-Certification Engine: Issues verifiable completion certificates once all track requirements and capstone projects are fulfilled.
+Admin Oversight: A management dashboard for mentors to update curriculum tracks and monitor student engagement metrics.
 
-Analysis & Risks
+📊 Database Schema (SQL)
+The system utilizes Entity Framework Core for ORM, managing a relational database structured to handle complex mentoring workflows:
 
-Weak Assumption - The Value of Certificates: You stated that after finishing tasks, they hold a certificate to be a developer. An automated certificate holds zero inherent value to employers.
+Students: Profiles, authentication, and current track status.
 
-Survey Bias: Beginners often do not know what they actually enjoy or are good at. A survey relies on self-reported, uninformed opinions. If a student mistakenly claims they like UI design but lacks visual aptitude, the system will trap them in a failing roadmap.
+Tracks: Metadata for various specializations (e.g., Backend, Frontend, UI/UX).
 
-Actionable Steps
+Roadmaps: Parent container for sequential learning phases.
 
-Prioritize the Portfolio over the Certificate: Rewrite your system's final output to generate a hosted portfolio or a formatted GitHub profile for the user, rather than just a PDF certificate.
+TaskItems: Individual granular requirements and resources.
 
-Implement a Validation Phase: Before locking a student into a 6-month roadmap based on a survey, require them to complete a 1-week "trial module" in that specific track to validate their survey answers with empirical performance data.
+Certificates: Relational records linking completed tracks to user achievements.
+
+🛠 Technical Implementation Details
+Authentication: Secure user login and role-based access control (RBAC).
+
+Data Persistence: SQL Server backend with optimized queries for tracking real-time student progress.
+
+Validation Logic: Gated workflows where Phase(N+1) remains locked until Phase(N) requirements meet the system's definition of "Done."
+
+📈 Roadmap for Future Development
+AI Integration: Transitioning the survey engine to an LLM-based advisor for more nuanced career guidance.
+
+Live Mentorship: Peer-to-peer code review integration.
+
+GitHub API Integration: Automated task verification by checking repository commits directly.
