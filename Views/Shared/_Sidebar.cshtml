@@ -1,0 +1,66 @@
+@{
+    var controller = ViewContext.RouteData.Values["Controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["Action"]?.ToString();
+}
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <a href="/">
+            <div class="brand-icon"><i class="fas fa-terminal"></i></div>
+            DEV<span style="color: var(--accent-cyan);">TRACK</span>
+        </a>
+    </div>
+
+    <div class="sidebar-section">Learning</div>
+    <nav class="sidebar-nav">
+        <a href="/" class="sidebar-link @(controller == "Home" ? "active" : "")"><i class="fas fa-home"></i> Home</a>
+        <a href="/Dashboard" class="sidebar-link @(controller == "Dashboard" ? "active" : "")"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="/Assessment" class="sidebar-link @(controller == "Assessment" ? "active" : "")"><i class="fas fa-clipboard-check"></i> Assessment</a>
+        <a href="/Roadmap" class="sidebar-link @(controller == "Roadmap" ? "active" : "")"><i class="fas fa-route"></i> Roadmaps</a>
+        <a href="/Tasks" class="sidebar-link @(controller == "Tasks" ? "active" : "")"><i class="fas fa-code"></i> Tasks</a>
+        <a href="/Skills" class="sidebar-link @(controller == "Skills" ? "active" : "")"><i class="fas fa-brain"></i> Skills</a>
+        <a href="/SoftSkills" class="sidebar-link @(controller == "SoftSkills" ? "active" : "")"><i class="fas fa-comments"></i> Soft Skills</a>
+    </nav>
+
+    <div class="sidebar-section">Build</div>
+    <nav class="sidebar-nav">
+        <a href="/Projects" class="sidebar-link @(controller == "Projects" ? "active" : "")"><i class="fas fa-project-diagram"></i> Projects</a>
+        <a href="/Certification" class="sidebar-link @(controller == "Certification" ? "active" : "")"><i class="fas fa-certificate"></i> Certifications</a>
+        <a href="/Profile" class="sidebar-link @(controller == "Profile" ? "active" : "")"><i class="fas fa-user-astronaut"></i> Portfolio</a>
+        <a href="/Settings" class="sidebar-link @(controller == "Settings" ? "active" : "")"><i class="fas fa-cog"></i> Settings</a>
+    </nav>
+
+    <div class="sidebar-section">Career</div>
+    <nav class="sidebar-nav">
+        <a href="/Hiring" class="sidebar-link @(controller == "Hiring" ? "active" : "")"><i class="fas fa-briefcase"></i> Job Board</a>
+        <a href="/Chat" class="sidebar-link @(controller == "Chat" ? "active" : "")"><i class="fas fa-robot"></i> AI Mentor</a>
+        <a href="/Intelligence" class="sidebar-link @(controller == "Intelligence" ? "active" : "")"><i class="fas fa-chart-pie"></i> Intelligence</a>
+    </nav>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="sidebar-section">Admin</div>
+        <nav class="sidebar-nav">
+            <a href="/Admin" class="sidebar-link @(controller == "Admin" ? "active" : "")"><i class="fas fa-shield-alt"></i> System</a>
+            <a href="/Generator" class="sidebar-link @(controller == "Generator" ? "active" : "")"><i class="fas fa-magic"></i> Generator</a>
+        </nav>
+    }
+
+    <div class="sidebar-footer">
+        @if (User.Identity.IsAuthenticated)
+        {
+            <form asp-controller="Auth" asp-action="Logout" method="post" id="logoutForm" style="display:none;"></form>
+            <a href="javascript:document.getElementById('logoutForm').submit();" class="sidebar-link" style="color: var(--text-muted);">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </a>
+        }
+        else
+        {
+            <div style="padding: 0 8px;">
+                <a href="/Auth/Login" class="btn-primary" style="width: 100%; justify-content: center;">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </a>
+            </div>
+        }
+    </div>
+</aside>

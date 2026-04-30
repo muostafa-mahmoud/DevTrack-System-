@@ -1,0 +1,125 @@
+@model IEnumerable<UserSkillScore>
+@{
+    ViewData["Title"] = "Skill Heatmap";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Skill Heatmap</h1>
+    <p class="page-subtitle">Visual breakdown of your competency across skill nodes.</p>
+</div>
+
+<div class="card-grid-2 fade-in-up" style="margin-bottom: 32px;">
+    <!-- Radar Chart -->
+    <div class="glass-panel" style="display: flex; flex-direction: column; align-items: center; min-height: 400px;">
+        <h3 style="align-self: flex-start; margin-bottom: 24px;"><i class="fas fa-radar" style="color: var(--accent-cyan);"></i> Competency Radar</h3>
+        <div style="width: 100%; height: 300px; position: relative;">
+            <canvas id="skillsRadar"></canvas>
+        </div>
+    </div>
+
+    <!-- Readiness Metric -->
+    <div class="glass-panel" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+        <div class="stat-icon emerald" style="width: 64px; height: 64px; margin-bottom: 20px;">
+            <i class="fas fa-rocket" style="font-size: 1.5rem;"></i>
+        </div>
+        <h2 style="font-size: 3rem; font-weight: 800; margin-bottom: 8px;">@ViewBag.ReadinessScore%</h2>
+        <h4 style="color: var(--accent-emerald); text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; margin-bottom: 16px;">Market Readiness Index</h4>
+        <p style="color: var(--text-muted); font-size: 0.875rem; max-width: 300px;">
+            Based on your technical proficiency, consistency in high-pressure tasks, and overall confidence scores.
+        </p>
+    </div>
+</div>
+
+<h3 class="fade-in-up stagger-1" style="margin-bottom: 20px;">Detailed Skill Breakdown</h3>
+@if (Model != null && Model.Any())
+{
+    <div class="card-grid fade-in-up stagger-2">
+        @{ int idx = 0; }
+        @foreach (var score in Model)
+        {
+            idx++;
+            string colorClass = score.SkillScore >= 80 ? "emerald" : score.SkillScore >= 50 ? "amber" : "rose";
+            <div class="glass-panel hoverable fade-in-up stagger-@(idx % 6 + 1)">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                    <h4 style="font-size: 0.95rem;">@score.SkillNode?.Name</h4>
+                    <span class="badge badge-@colorClass">@Math.Round(score.SkillScore, 1)%</span>
+                </div>
+                <div class="progress-track" style="margin-bottom: 8px;">
+                    <div class="progress-fill @colorClass" style="width: @score.SkillScore%;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted);">
+                    <span>Consistency: @Math.Round(score.ConsistencyScore, 0)%</span>
+                    <span>Confidence: @Math.Round(score.ConfidenceScore, 0)%</span>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="glass-panel empty-state fade-in-up stagger-2">
+        <i class="fas fa-brain"></i>
+        <h3>No Skill Data</h3>
+        <p>Complete tasks to build your skill profile.</p>
+    </div>
+}
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('skillsRadar').getContext('2d');
+        
+        // Data from model
+        const labels = @Html.Raw(Json.Serialize(Model.Select(s => s.SkillNode?.Name ?? "Skill")));
+        const scores = @Html.Raw(Json.Serialize(Model.Select(s => s.SkillScore)));
+        
+        if (!labels || labels.length === 0) {
+            ctx.font = "14px Inter";
+            ctx.fillStyle = "rgba(255,255,255,0.5)";
+            ctx.textAlign = "center";
+            ctx.fillText("Insufficient data for radar visualization", 150, 150);
+            return;
+        }
+
+        const data = {
+            labels: labels,
+            datasets: [{
+                label: 'Competency',
+                data: scores,
+                fill: true,
+                backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                borderColor: '#06b6d4',
+                pointBackgroundColor: '#06b6d4',
+                pointBorderColor: '#fff',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#06b6d4'
+            }]
+        };
+
+        const config = {
+            type: 'radar',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                        pointLabels: { color: 'rgba(255, 255, 255, 0.7)', font: { size: 10 } },
+                        ticks: { display: false, stepSize: 20 },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        };
+
+        new Chart(ctx, config);
+    });
+</script>
+}

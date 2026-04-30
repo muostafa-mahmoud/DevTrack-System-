@@ -1,0 +1,70 @@
+@model List<ProjectSubmission>
+@{
+    ViewData["Title"] = "Project Reviews";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Project Submissions</h1>
+    <p class="page-subtitle">Verify student proofs and assign final scores for capstone projects.</p>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        @foreach (var sub in Model)
+        {
+            <div class="glass-panel fade-in-up">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                    <div>
+                        <h3 style="margin-bottom: 4px;">@sub.Project?.Title</h3>
+                        <p style="color: var(--accent-cyan); font-weight: 600;">Student: @sub.User?.Name (@sub.User?.Email)</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="badge badge-amber">Under Review</span>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Submitted: @sub.SubmittedAt.ToLocalTime().ToString("g")</div>
+                    </div>
+                </div>
+
+                <div class="card-grid-2" style="margin-bottom: 24px;">
+                    <div class="glass-panel" style="background: rgba(0,0,0,0.1);">
+                        <h5 style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px; color: var(--text-muted);">Proof of Completion</h5>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <a href="@sub.RepoUrl" target="_blank" class="sidebar-link" style="padding: 10px; background: rgba(255,255,255,0.02);"><i class="fab fa-github"></i> Source Code</a>
+                            <a href="@sub.LiveUrl" target="_blank" class="sidebar-link" style="padding: 10px; background: rgba(255,255,255,0.02);"><i class="fas fa-external-link-alt"></i> Live Demo</a>
+                            <a href="@sub.ProofUrl" target="_blank" class="sidebar-link" style="padding: 10px; background: var(--accent-indigo); color: white;"><i class="fas fa-video"></i> Video Proof (Loom/LinkedIn)</a>
+                        </div>
+                    </div>
+                    <div class="glass-panel" style="background: rgba(0,0,0,0.1);">
+                        <h5 style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 12px; color: var(--text-muted);">Developer Notes</h5>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">@sub.Notes</p>
+                    </div>
+                </div>
+
+                <form method="post" asp-action="ApproveProject" class="glass-panel" style="background: rgba(255,255,255,0.01); border: 1px dashed var(--glass-border);">
+                    <input type="hidden" name="submissionId" value="@sub.Id" />
+                    <div style="display: grid; grid-template-columns: 1fr 3fr; gap: 20px;">
+                        <div class="form-group">
+                            <label class="form-label">Score (0-100)</label>
+                            <input type="number" name="score" class="form-input" min="0" max="100" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Reviewer Feedback</label>
+                            <textarea name="feedback" class="form-textarea" placeholder="Great work on the modularity, but consider..." required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-top: 12px; width: 100%; justify-content: center;">
+                        <i class="fas fa-check-circle"></i> Finalize Review & Approve
+                    </button>
+                </form>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="glass-panel empty-state">
+        <i class="fas fa-check-double"></i>
+        <h3>Queue Empty</h3>
+        <p>All project submissions have been reviewed.</p>
+    </div>
+}

@@ -1,148 +1,173 @@
-@model DevTrackSystem.Models.Roadmap
+@model Roadmap
 @{
-    ViewData["Title"] = "Your Roadmap";
-    var userTasks = ViewBag.UserTasks as List<DevTrackSystem.Models.TaskItem> ?? new List<DevTrackSystem.Models.TaskItem>();
+    ViewData["Title"] = "Roadmap";
+    var phases = ViewBag.Phases as List<TrackPhase>;
+    var completedTaskIds = ViewBag.CompletedTaskIds as List<int> ?? new List<int>();
 }
 
-<style>
-    .timeline { position: relative; padding-left: 2rem; margin-top: 2rem; }
-    .timeline::before {
-        content: '';
-        position: absolute;
-        top: 0; left: 0; bottom: 0;
-        width: 3px;
-        background: var(--border-color);
-        border-radius: var(--radius-full);
-    }
-    .milestone { position: relative; margin-bottom: 2rem; }
-    .milestone-dot {
-        position: absolute;
-        left: -33px;
-        top: 4px;
-        width: 20px; height: 20px;
-        border-radius: 50%;
-        background: var(--bg-dark);
-        border: 4px solid var(--accent-purple);
-        transition: transform 0.2s;
-    }
-    .milestone-header {
-        cursor: pointer;
-        user-select: none;
-        display: flex; justify-content: space-between; align-items: center;
-    }
-    .milestone-body {
-        margin-top: 1rem;
-        display: none;
-        background: var(--bg-card);
-        border-radius: var(--radius-md);
-        border: 1px solid var(--border-color);
-        padding: 1rem;
-    }
-    .milestone.expanded .milestone-body { display: block; }
-    .milestone.expanded .milestone-dot { transform: scale(1.2); border-color: var(--accent-blue); }
-    .milestone.expanded .expand-icon { transform: rotate(180deg); }
-    
-    .task-checkbox-wrapper { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 12px; border-radius: 8px; transition: background 0.2s; }
-    .task-checkbox-wrapper:hover { background: rgba(255,255,255,0.02); }
-    .task-checkbox {
-        width: 24px; height: 24px;
-        appearance: none;
-        border: 2px solid var(--border-color);
-        border-radius: 6px;
-        background: transparent;
-        cursor: pointer;
-        position: relative;
-        transition: all 0.2s;
-    }
-    .task-checkbox:checked {
-        background: var(--accent-blue);
-        border-color: var(--accent-blue);
-    }
-    .task-checkbox:checked::after {
-        content: '✓';
-        position: absolute; color: white;
-        top: 50%; left: 50%; transform: translate(-50%, -50%);
-        font-weight: bold; font-size: 14px;
-    }
-    .task-title { font-size: 1.1rem; flex-grow: 1; transition: color 0.3s; }
-    .task-checkbox:checked + .task-title {
-        color: var(--text-muted);
-        text-decoration: line-through;
-    }
-</style>
-
-<div style="margin-bottom: 2rem;">
-    <h1 style="font-size: 2rem;">Developer Roadmap</h1>
-    <p class="text-muted">Follow these milestones step by step to complete your track.</p>
+<div class="page-header">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+        <span class="badge badge-indigo">Learning Path</span>
+        <h1 class="page-title" style="margin-bottom: 0;">@ViewBag.TrackName</h1>
+    </div>
+    <p class="page-subtitle">Your end-to-end journey from Fundamentals to Advanced Mastery.</p>
 </div>
 
-@if (Model == null || !Model.Milestones.Any())
-{
-    <div class="card" style="text-align: center; padding: 3rem;">
-        <h3 class="text-muted">We are preparing your roadmap!</h3>
-        <p>Please check back later once curriculum is generated.</p>
-    </div>
-}
-else
-{
-    <div class="timeline">
-        @foreach(var milestone in Model.Milestones)
+<div class="roadmap-container">
+    @if (phases != null && phases.Any())
+    {
+        @foreach (var phase in phases)
         {
-            var isExpanded = milestone.Order == 1 ? "expanded" : "";
-            <div class="milestone @isExpanded" data-mid="@milestone.Id">
-                <div class="milestone-dot"></div>
-                <div class="milestone-header" onclick="toggleMilestone(this)">
-                    <h3 style="font-size: 1.4rem;">@milestone.Title</h3>
-                    <svg class="expand-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s;"><path d="m6 9 6 6 6-6"></path></svg>
+            <div class="roadmap-phase fade-in-up">
+                <div class="phase-header">
+                    <div class="phase-number">@phase.Order</div>
+                    <div class="phase-info">
+                        <h2 class="phase-title">@phase.Title</h2>
+                        <p class="phase-meta">
+                            <span class="badge badge-@(phase.Phase == PhaseType.Advanced ? "rose" : phase.Phase == PhaseType.Intermediate ? "amber" : "cyan")">@phase.Phase</span>
+                            • @phase.EstimatedWeeks Weeks
+                        </p>
+                    </div>
                 </div>
-                
-                <div class="milestone-body">
-                    <!-- Default Tasks Hardcoded here for demo if empty, usually read from Global DB -->
-                    @{
-                        var defaultTasks = new[] { "Understand core concepts", "Build practice application", "Review documentation" };
-                        var globalTaskTitles = milestone.Tasks.Any() ? milestone.Tasks.Select(t => t.Title).ToArray() : defaultTasks;
-                    }
-                    
-                    @foreach(var taskTitle in globalTaskTitles)
+
+                <div class="phase-tasks">
+                    @foreach (var task in phase.Tasks.OrderBy(t => t.Id))
                     {
-                        var userTaskStatus = userTasks.FirstOrDefault(t => t.Title == taskTitle && t.MilestoneId == milestone.Id);
-                        bool isDone = userTaskStatus?.IsCompleted == true;
-                        
-                        <label class="task-checkbox-wrapper slide-up-el">
-                            <input type="checkbox" class="task-checkbox" data-title="@taskTitle" data-mid="@milestone.Id" @(isDone ? "checked" : "") onchange="updateTask(this)" />
-                            <span class="task-title">@taskTitle</span>
-                        </label>
+                        bool isCompleted = completedTaskIds.Contains(task.Id);
+                        <div class="glass-panel task-node @(isCompleted ? "completed" : "")">
+                            <div class="task-status">
+                                <i class="fas @(isCompleted ? "fa-check-circle" : "fa-circle")"></i>
+                            </div>
+                            <div class="task-content">
+                                <h4 class="task-title">@task.Title</h4>
+                                <div class="task-details">
+                                    <span class="difficulty @(task.Difficulty.ToString().ToLower() == "medium" ? "intermediate" : task.Difficulty.ToString().ToLower())">@task.Difficulty</span>
+                                    <span class="time"><i class="far fa-clock"></i> @task.EstimatedMinutes min</span>
+                                </div>
+                            </div>
+                            <a href="/Tasks/Details/@task.Id" class="btn-sm @(isCompleted ? "btn-outline" : "btn-primary")">
+                                @(isCompleted ? "Review" : "Start")
+                            </a>
+                        </div>
                     }
                 </div>
             </div>
         }
-    </div>
-}
+    }
+    else
+    {
+        <div class="glass-panel empty-state">
+            <i class="fas fa-map-signs"></i>
+            <h3>No Roadmap Generated</h3>
+            <p>Our AI is still architecting your path. Please check back shortly.</p>
+        </div>
+    }
+</div>
 
-@section Scripts {
-    <script>
-        gsap.from(".milestone", { opacity: 0, x: -30, duration: 0.6, stagger: 0.15, ease: "power2.out", delay: 0.2 });
+<style>
+    .roadmap-container {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+        padding-bottom: 60px;
+    }
 
-        function toggleMilestone(el) {
-            const milestone = el.parentElement;
-            milestone.classList.toggle('expanded');
-        }
+    .roadmap-phase {
+        position: relative;
+    }
 
-        function updateTask(checkbox) {
-            const title = checkbox.getAttribute('data-title');
-            const mid = checkbox.getAttribute('data-mid');
-            
-            // Interactive animation
-            gsap.to(checkbox, { scale: 1.2, duration: 0.1, yoyo: true, repeat: 1 });
+    .phase-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
 
-            // Fire AJAX request
-            fetch('/Roadmap/ToggleTaskAjax', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({ title, milestoneId: mid })
-            }).then(r => r.json()).then(data => {
-                if(!data.success) { checkbox.checked = !checkbox.checked; } // revert if fail
-            }).catch(e => checkbox.checked = !checkbox.checked);
-        }
-    </script>
-}
+    .phase-number {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.2rem;
+        color: var(--accent-cyan);
+        box-shadow: 0 0 15px rgba(6,182,212,0.15);
+    }
+
+    .phase-title {
+        font-size: 1.5rem;
+        margin-bottom: 4px;
+    }
+
+    .phase-meta {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .phase-tasks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+        padding-left: 68px;
+        position: relative;
+    }
+
+    .phase-tasks::before {
+        content: '';
+        position: absolute;
+        left: 24px;
+        top: -24px;
+        bottom: -20px;
+        width: 2px;
+        background: linear-gradient(to bottom, var(--accent-cyan), transparent);
+        opacity: 0.2;
+    }
+
+    .task-node {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .task-node.completed {
+        border-color: rgba(16, 185, 129, 0.3);
+        background: rgba(16, 185, 129, 0.05);
+    }
+
+    .task-status i {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+    }
+
+    .task-node.completed .task-status i {
+        color: var(--accent-emerald);
+    }
+
+    .task-content {
+        flex: 1;
+    }
+
+    .task-details {
+        display: flex;
+        gap: 12px;
+        margin-top: 4px;
+        font-size: 0.75rem;
+    }
+
+    .difficulty.easy { color: var(--accent-cyan); }
+    .difficulty.intermediate { color: var(--accent-amber); }
+    .difficulty.hard { color: var(--accent-rose); }
+
+    .time {
+        color: var(--text-muted);
+    }
+</style>

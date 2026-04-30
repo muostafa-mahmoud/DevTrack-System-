@@ -1,3 +1,4 @@
+#nullable enable
 namespace DevTrackSystem.Models;
 
 public class ErrorViewModel

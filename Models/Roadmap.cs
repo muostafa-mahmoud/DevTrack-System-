@@ -6,9 +6,11 @@ namespace DevTrackSystem.Models
     {
         public int Id { get; set; }
         public int TrackId { get; set; }
-        
+
         public virtual Track Track { get; set; }
-        public virtual ICollection<Milestone> Milestones { get; set; } = new List<Milestone>();
-        public virtual ICollection<Project> Projects { get; set; } = new List<Project>();
+
+        // TrackPhase replaces Milestone — Milestones is kept as alias navigation
+        public virtual ICollection<TrackPhase> Milestones { get; set; } = new List<TrackPhase>();
+        public virtual ICollection<DevProject> Projects { get; set; } = new List<DevProject>();
     }
 }

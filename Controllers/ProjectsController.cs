@@ -6,6 +6,7 @@ using DevTrackSystem.Data;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
+using System;
 
 namespace DevTrackSystem.Controllers
 {
@@ -24,28 +25,69 @@ namespace DevTrackSystem.Controllers
         public async Task<IActionResult> Index()
         {
             var user = await _userManager.GetUserAsync(User);
-            var userTrack = await _context.UserTracks.Include(ut => ut.Track).ThenInclude(t => t.Roadmap).ThenInclude(r => r.Projects).FirstOrDefaultAsync(ut => ut.UserId == user.Id);
+            if (user == null) return Challenge();
+
+            var userTrack = await _context.UserTracks
+                .Include(ut => ut.Track)
+                .FirstOrDefaultAsync(ut => ut.UserId == user.Id);
             
-            if (userTrack == null || userTrack.Track == null || userTrack.Track.Roadmap == null)
+            if (userTrack == null)
             {
-                return View(null);
+                return RedirectToAction("Index", "Assessment");
             }
 
-            var projects = await _context.Projects.Where(p => p.RoadmapId == userTrack.Track.Roadmap.Id).ToListAsync();
+            // Get all projects for the track
+            var projects = await _context.Projects
+                .Include(p => p.Submissions.Where(s => s.UserId == user.Id))
+                .Where(p => p.TrackId == userTrack.TrackId)
+                .OrderBy(p => p.Order)
+                .ToListAsync();
+
             return View(projects);
         }
 
         [HttpPost]
-        public async Task<IActionResult> SubmitProject(int projectId, string submissionUrl)
+        public async Task<IActionResult> SubmitProject(int projectId, string repoUrl, string liveUrl, string notes, string proofUrl)
         {
-            var project = await _context.Projects.FirstOrDefaultAsync(p => p.Id == projectId);
-            if (project != null)
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Challenge();
+
+            var project = await _context.Projects.FindAsync(projectId);
+            if (project == null) return NotFound();
+
+            bool isLate = DateTime.UtcNow > project.CreatedAt.AddDays(project.DurationDays);
+
+            var existing = await _context.ProjectSubmissions
+                .FirstOrDefaultAsync(s => s.UserId == user.Id && s.ProjectId == projectId);
+
+            if (existing != null)
             {
-                project.SubmissionUrl = submissionUrl;
-                project.IsSubmitted = true;
-                await _context.SaveChangesAsync();
+                existing.RepoUrl = repoUrl;
+                existing.LiveUrl = liveUrl;
+                existing.Notes = notes;
+                existing.ProofUrl = proofUrl;
+                existing.IsLate = isLate;
+                existing.SubmittedAt = DateTime.UtcNow;
+                existing.ReviewStatus = ProjectReviewStatus.UnderReview;
+            }
+            else
+            {
+                var submission = new ProjectSubmission
+                {
+                    UserId = user.Id,
+                    ProjectId = projectId,
+                    RepoUrl = repoUrl,
+                    LiveUrl = liveUrl,
+                    Notes = notes,
+                    ProofUrl = proofUrl,
+                    IsLate = isLate,
+                    SubmittedAt = DateTime.UtcNow,
+                    ReviewStatus = ProjectReviewStatus.UnderReview
+                };
+                _context.ProjectSubmissions.Add(submission);
             }
 
+            await _context.SaveChangesAsync();
             return RedirectToAction("Index");
         }
     }

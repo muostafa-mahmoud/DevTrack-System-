@@ -1,0 +1,51 @@
+@model IEnumerable<JobApplication>
+@{
+    ViewData["Title"] = "Candidate Dashboard";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Candidate Pipeline</h1>
+    <p class="page-subtitle">All applications ranked by AI match score.</p>
+</div>
+
+<div class="glass-panel fade-in-up">
+    @if (Model != null && Model.Any())
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Candidate</th>
+                    <th>Position</th>
+                    <th>Company</th>
+                    <th>Match Score</th>
+                    <th>Status</th>
+                    <th>Applied</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var app in Model)
+                {
+                    <tr>
+                        <td style="font-weight: 600; color: var(--text-primary);">@app.User?.Name</td>
+                        <td>@app.Job?.Title</td>
+                        <td>@app.Job?.Company?.Name</td>
+                        <td>
+                            <span class="badge @(app.MatchScore >= 80 ? "badge-emerald" : app.MatchScore >= 50 ? "badge-amber" : "badge-rose")">
+                                @Math.Round(app.MatchScore, 1)%
+                            </span>
+                        </td>
+                        <td><span class="badge badge-cyan">@app.Status</span></td>
+                        <td style="font-size: 0.8rem;">@app.AppliedAt.ToString("MMM dd, yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <h3>No Applications Yet</h3>
+        </div>
+    }
+</div>

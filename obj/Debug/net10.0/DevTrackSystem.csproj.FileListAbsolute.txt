@@ -1,14 +1,3 @@
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.csproj.AssemblyReference.cache
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\rpswa.dswa.cache.json
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.GeneratedMSBuildEditorConfig.editorconfig
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.AssemblyInfoInputs.cache
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.AssemblyInfo.cs
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.csproj.CoreCompileInputs.cache
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.MvcApplicationPartsAssemblyInfo.cs
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.MvcApplicationPartsAssemblyInfo.cache
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.RazorAssemblyInfo.cache
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.RazorAssemblyInfo.cs
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.sourcelink.json
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\bin\Debug\net10.0\appsettings.Development.json
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\bin\Debug\net10.0\appsettings.json
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\bin\Debug\net10.0\DevTrackSystem.staticwebassets.runtime.json
@@ -146,6 +135,17 @@ G:\University\MUST\Semester 4\software\Project\DevTrackSystem\bin\Debug\net10.0\
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\bin\Debug\net10.0\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\bin\Debug\net10.0\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\bin\Debug\net10.0\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.csproj.AssemblyReference.cache
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\rpswa.dswa.cache.json
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.GeneratedMSBuildEditorConfig.editorconfig
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.AssemblyInfoInputs.cache
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.AssemblyInfo.cs
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.csproj.CoreCompileInputs.cache
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.MvcApplicationPartsAssemblyInfo.cs
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.MvcApplicationPartsAssemblyInfo.cache
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.RazorAssemblyInfo.cache
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.RazorAssemblyInfo.cs
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.sourcelink.json
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\rjimswa.dswa.cache.json
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
@@ -214,7 +214,6 @@ G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\compressed\nezrqnk58p-{0}-muycvpuwrr-muycvpuwrr.gz
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\compressed\v0zgfp0y55-{0}-87fc7y1x7t-87fc7y1x7t.gz
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\compressed\yfc7ypekbg-{0}-mlv21k5csn-mlv21k5csn.gz
-G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\compressed\407y9xrjto-{0}-hxcfyp5zxc-hxcfyp5zxc.gz
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\compressed\f8r2qcocpi-{0}-61n19gt1b8-61n19gt1b8.gz
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\compressed\r4u2ervx8n-{0}-vvz7mccmdr-vvz7mccmdr.gz
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\compressed\30yr1wc6vq-{0}-t1cqhe9u97-t1cqhe9u97.gz
@@ -289,3 +288,4 @@ G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.pdb
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\DevTrackSystem.genruntimeconfig.cache
 G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\ref\DevTrackSystem.dll
+G:\University\MUST\Semester 4\software\Project\DevTrackSystem\obj\Debug\net10.0\compressed\407y9xrjto-{0}-zmyt2jv76j-zmyt2jv76j.gz

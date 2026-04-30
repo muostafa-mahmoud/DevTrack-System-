@@ -1,146 +1,81 @@
-@using Microsoft.AspNetCore.Identity
-@inject SignInManager<DevTrackSystem.Models.ApplicationUser> SignInManager
-
 @{
     ViewData["Title"] = "Home";
 }
 
-<div class="home-wrapper">
-    @if (SignInManager.IsSignedIn(User))
-    {
-        <section class="hero-container animate-fade">
-            <div class="glass-panel main-hero-card">
-                <div class="hero-content">
-                    <span class="status-badge"><span class="dot"></span> Online</span>
-                    <h1 class="greeting">Welcome back, <span class="gradient-text">@ViewBag.FirstName</span></h1>
-                    <p class="hero-sub">You've completed <strong>@ViewBag.UserProgress%</strong> of your track. Your next milestone is waiting.</p>
-                    
-                    <div class="button-group">
-                        <a href="/Dashboard" class="btn-glow">Open Dashboard</a>
-                        <a href="/Roadmap" class="btn-glass">View Roadmap</a>
-                    </div>
-                </div>
+<!-- Hero Section -->
+<div class="glass-panel fade-in-up" style="text-align: center; padding: 60px 40px; margin-bottom: 32px; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -100px; right: -100px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(6,182,212,0.08), transparent); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -100px; left: -100px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(99,102,241,0.08), transparent); border-radius: 50%;"></div>
 
-                <div class="hero-visual">
-                    <div class="progress-container">
-                        <svg class="progress-ring" width="140" height="140">
-                            <circle class="progress-bg" stroke="rgba(255,255,255,0.05)" stroke-width="10" fill="transparent" r="60" cx="70" cy="70"/>
-                            <circle class="progress-bar" stroke="url(#homeGradient)" stroke-width="10" stroke-linecap="round" fill="transparent" r="60" cx="70" cy="70" 
-                                    style="stroke-dasharray: 377; stroke-dashoffset: calc(377 - (377 * @ViewBag.UserProgress) / 100);"/>
-                            <defs>
-                                <linearGradient id="homeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#6366f1" />
-                                    <stop offset="100%" stop-color="#a855f7" />
-                                </linearGradient>
-                            </defs>
-                        </svg>
-                        <div class="progress-label">
-                            <span class="pct">@ViewBag.UserProgress%</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    }
-    else
-    {
-        <section class="guest-hero text-center animate-fade">
-            <div class="content-limit">
-                <h1 class="landing-title">Build Your Career <br /><span class="gradient-text">With Precision</span></h1>
-                <p class="landing-sub">Join the MUST community using data-driven roadmaps to bridge the gap between academic study and professional engineering.</p>
-                
-                <div class="button-group central">
-                    <a href="/Auth/Register" class="btn-glow">Get Started</a>
-                    <a href="/Auth/Login" class="btn-glass">Sign In</a>
-                </div>
-
-                <div class="stats-counter glass-panel">
-                    <div class="stat-box">
-                        <span class="val">@ViewBag.TotalStudents+</span>
-                        <span class="lbl">Students</span>
-                    </div>
-                    <div class="divider"></div>
-                    <div class="stat-box">
-                        <span class="val">@ViewBag.TotalTracks</span>
-                        <span class="lbl">Tracks</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-    }
+    <div style="position: relative; z-index: 1;">
+        <div class="badge badge-cyan" style="margin-bottom: 16px; font-size: 0.75rem;">Engineering Excellence Platform</div>
+        <h1 style="font-size: 2.8rem; font-weight: 900; margin-bottom: 16px; line-height: 1.1;">
+            The Operating System for<br/>
+            <span style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Software Engineers</span>
+        </h1>
+        <p style="font-size: 1.1rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto 32px;">
+            Master real-world engineering through dynamic roadmaps, strict task validation, and an AI mentor that never gives you the answer.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+            @if (User.Identity.IsAuthenticated)
+            {
+                <a href="/Dashboard" class="btn-primary" style="padding: 14px 32px; font-size: 1rem;">
+                    <i class="fas fa-rocket"></i> Go to Dashboard
+                </a>
+            }
+            else
+            {
+                <a href="/Auth/Register" class="btn-primary" style="padding: 14px 32px; font-size: 1rem;">
+                    <i class="fas fa-rocket"></i> Start Your Journey
+                </a>
+                <a href="/Auth/Login" class="btn-outline" style="padding: 14px 32px; font-size: 1rem;">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </a>
+            }
+        </div>
+    </div>
 </div>
 
-<style>
-    /* Structure & Sizing */
-    .home-wrapper { 
-        padding: 4rem 2rem; 
-        max-width: 1100px; 
-        margin: 0 auto; 
-        min-height: 80vh;
-        display: flex;
-        align-items: center;
-    }
-    .content-limit { max-width: 800px; margin: 0 auto; }
-    
-    .glass-panel {
-        background: rgba(255, 255, 255, 0.03);
-        backdrop-filter: blur(15px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 28px;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-    }
+<!-- Stats Row -->
+<div class="stat-grid fade-in-up stagger-2" style="margin-bottom: 32px;">
+    <div class="glass-panel stat-card cyan hoverable">
+        <div class="stat-icon cyan"><i class="fas fa-users"></i></div>
+        <div class="stat-value">@(ViewBag.TotalStudents ?? 0)</div>
+        <div class="stat-label">Active Engineers</div>
+    </div>
+    <div class="glass-panel stat-card indigo hoverable">
+        <div class="stat-icon indigo"><i class="fas fa-road"></i></div>
+        <div class="stat-value">@(ViewBag.TotalTracks ?? 0)</div>
+        <div class="stat-label">Learning Tracks</div>
+    </div>
+    <div class="glass-panel stat-card emerald hoverable">
+        <div class="stat-icon emerald"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-value">500+</div>
+        <div class="stat-label">Tasks Available</div>
+    </div>
+    <div class="glass-panel stat-card amber hoverable">
+        <div class="stat-icon amber"><i class="fas fa-briefcase"></i></div>
+        <div class="stat-value">50+</div>
+        <div class="stat-label">Partner Companies</div>
+    </div>
+</div>
 
-    /* Authorized Card */
-    .main-hero-card {
-        width: 100%;
-        display: flex;
-        padding: 4rem;
-        align-items: center;
-        justify-content: space-between;
-        gap: 3rem;
-    }
-
-    /* Progress Ring */
-    .progress-container { position: relative; width: 140px; height: 140px; }
-    .progress-bar { transition: stroke-dashoffset 1.5s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
-    .progress-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-    .pct { font-size: 1.8rem; font-weight: 800; color: white; }
-
-    /* Typography */
-    .greeting { font-size: 3rem; font-weight: 800; margin: 1rem 0; letter-spacing: -1px; }
-    .landing-title { font-size: 4.5rem; font-weight: 900; line-height: 1; margin-bottom: 2rem; }
-    .gradient-text { background: linear-gradient(135deg, #6366f1, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero-sub, .landing-sub { color: #888; font-size: 1.2rem; margin-bottom: 2rem; max-width: 500px; }
-    .landing-sub { max-width: 100%; }
-
-    /* UI Elements */
-    .status-badge { background: rgba(74, 222, 128, 0.1); color: #4ade80; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-    .dot { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; box-shadow: 0 0 10px #4ade80; }
-
-    .button-group { display: flex; gap: 15px; }
-    .central { justify-content: center; }
-
-    .btn-glow { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white !important; padding: 14px 30px; border-radius: 12px; font-weight: 600; text-decoration: none; transition: 0.3s; box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2); }
-    .btn-glow:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4); }
-    
-    .btn-glass { background: rgba(255,255,255,0.05); color: white !important; border: 1px solid rgba(255,255,255,0.1); padding: 14px 30px; border-radius: 12px; font-weight: 600; text-decoration: none; transition: 0.3s; }
-    .btn-glass:hover { background: rgba(255,255,255,0.1); }
-
-    /* Stats Bar */
-    .stats-counter { display: flex; justify-content: center; gap: 40px; padding: 20px 40px !important; margin-top: 50px; display: inline-flex; }
-    .val { display: block; font-size: 1.8rem; font-weight: 700; }
-    .lbl { color: #666; font-size: 0.8rem; text-transform: uppercase; }
-    .divider { width: 1px; background: rgba(255,255,255,0.1); height: 40px; }
-
-    /* Animation */
-    .animate-fade { opacity: 0; animation: fadeInUp 0.8s forwards; }
-    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* Responsive */
-    @@media (max-width: 900px) {
-        .main-hero-card { flex-direction: column-reverse; text-align: center; padding: 3rem 2rem; }
-        .hero-sub { margin: 1rem auto 2rem; }
-        .button-group { justify-content: center; }
-        .landing-title { font-size: 3rem; }
-    }
-</style>
+<!-- Features Grid -->
+<h2 class="fade-in-up stagger-3" style="margin-bottom: 20px;">How DevTrack Works</h2>
+<div class="card-grid fade-in-up stagger-4">
+    <div class="glass-panel hoverable">
+        <div class="stat-icon indigo" style="margin-bottom: 16px;"><i class="fas fa-clipboard-check"></i></div>
+        <h4 style="margin-bottom: 8px;">Skill Assessment</h4>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Take a comprehensive survey. Our engine maps your strengths and gaps to generate a personalized learning roadmap.</p>
+    </div>
+    <div class="glass-panel hoverable">
+        <div class="stat-icon cyan" style="margin-bottom: 16px;"><i class="fas fa-code"></i></div>
+        <h4 style="margin-bottom: 8px;">Real Engineering Tasks</h4>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">No tutorials. No hand-holding. Build production-grade solutions with hidden test cases and strict constraints.</p>
+    </div>
+    <div class="glass-panel hoverable">
+        <div class="stat-icon emerald" style="margin-bottom: 16px;"><i class="fas fa-robot"></i></div>
+        <h4 style="margin-bottom: 8px;">AI Mentor System</h4>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">A context-aware mentor that guides through Socratic questioning — never gives the answer, always builds understanding.</p>
+    </div>
+</div>

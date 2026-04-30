@@ -1,0 +1,41 @@
+@model List<Track>
+@{
+    ViewData["Title"] = "Track Management";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Curriculum Management</h1>
+    <div style="display: flex; gap: 12px;">
+        <a href="/Admin" class="btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        <a href="/Admin/CreateTrack" class="btn-primary btn-sm"><i class="fas fa-plus"></i> New Track</a>
+    </div>
+</div>
+
+<div class="glass-panel fade-in-up">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Track Name</th>
+                <th>Description</th>
+                <th>Active</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var track in Model)
+            {
+                <tr>
+                    <td style="font-weight: 600; color: var(--text-primary);">@track.Name</td>
+                    <td style="font-size: 0.85rem; color: var(--text-secondary); max-width: 400px;">@track.Description</td>
+                    <td><span class="badge badge-emerald">Live</span></td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a href="/Admin/EditTrack/@track.Id" class="btn-outline btn-sm" title="Edit"><i class="fas fa-edit"></i></a>
+                            <button class="btn-danger btn-sm" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

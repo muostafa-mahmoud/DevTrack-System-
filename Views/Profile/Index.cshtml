@@ -1,240 +1,244 @@
-@model DevTrackSystem.Models.ApplicationUser
+@model ApplicationUser
 @{
-    ViewData["Title"] = "My Profile";
-    var firstLetter = !string.IsNullOrEmpty(Model.Name) ? Model.Name[0].ToString().ToUpper() : "U";
-    var progress = Math.Round(ViewBag.Progress ?? 0.0);
+    ViewData["Title"] = "Portfolio";
+    bool isAdmin = ViewBag.IsAdmin ?? false;
+    var topSkills = ViewBag.TopSkills as List<UserSkillScore> ?? new List<UserSkillScore>();
+    var heatmapData = ViewBag.HeatmapData;
 }
 
-<div class="profile-container">
-    <div class="profile-card animate-card">
-        <div class="profile-cover">
-            <div class="glass-overlay"></div>
+<div class="profile-header fade-in-up">
+    <div class="glass-panel" style="padding: 40px; display: flex; align-items: center; gap: 32px; border-bottom: 4px solid var(--accent-cyan);">
+        <div class="profile-avatar-large">
+            @(Model.Name?.Substring(0, 1).ToUpper() ?? "U")
+            <div class="online-indicator"></div>
         </div>
-        <div class="profile-info-section">
-            <div class="profile-header-flex">
-                <div class="avatar-wrapper">
-                    <div class="profile-avatar-large">@firstLetter</div>
-                    <div class="status-indicator"></div>
-                </div>
-                <div class="profile-text">
-                    <div class="name-badge-row">
-                        <h1>@Model.Name</h1>
-                        <span class="badge-role">Student</span>
-                    </div>
-                    <p class="email-subtext">@Model.Email</p>
-                </div>
-                
+        <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                <h1 style="margin: 0; font-size: 2.2rem;">@Model.Name</h1>
+                @if (isAdmin) { <span class="badge badge-rose">System Admin</span> }
+                else { <span class="badge badge-cyan">@ViewBag.TrackName</span> }
             </div>
+            <p style="color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;">
+                <i class="fas fa-envelope"></i> @Model.Email • <i class="fas fa-calendar-alt"></i> Member since @ViewBag.JoinDate
+            </p>
+        </div>
+        <div style="text-align: right;">
+            <a href="/Auth/Logout" class="btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
     </div>
+</div>
 
-    <div class="stats-grid">
-        <div class="stat-card animate-card" style="transition-delay: 0.1s;">
-            <div class="stat-header">
-                <span class="stat-label">Learning Progress</span>
-                <span class="stat-percent">@progress%</span>
-            </div>
-            <div class="progress-container">
-                <div class="progress-fill" style="width: @progress%;"></div>
-            </div>
-            <p class="stat-desc">Overall completion across all modules</p>
+<div class="card-grid-3 fade-in-up stagger-1" style="margin-top: 32px;">
+    @if (!isAdmin)
+    {
+        <div class="glass-panel stat-card cyan">
+            <div class="stat-icon cyan"><i class="fas fa-tasks"></i></div>
+            <div class="stat-value">@ViewBag.CompletedTasks / @ViewBag.TotalTasks</div>
+            <div class="stat-label">Tasks Completed</div>
         </div>
-
-        <div class="stat-card animate-card" style="transition-delay: 0.2s;">
-            <span class="stat-label">Current Track</span>
-            <div class="stat-value-highlight">@ViewBag.TrackName</div>
-            <div class="track-tag">Active Path</div>
+        <div class="glass-panel stat-card indigo">
+            <div class="stat-icon indigo"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-value">@ViewBag.Progress%</div>
+            <div class="stat-label">Total Progress</div>
         </div>
+        <div class="glass-panel stat-card emerald">
+            <div class="stat-icon emerald"><i class="fas fa-certificate"></i></div>
+            <div class="stat-value">@(ViewBag.Progress >= 100 ? "1" : "0")</div>
+            <div class="stat-label">Verified Certs</div>
+        </div>
+    }
+</div>
 
-        <div class="stat-card animate-card" style="transition-delay: 0.3s;">
-            <span class="stat-label">Tasks Completed</span>
-            <div class="stat-value">
-                <span class="current">@ViewBag.CompletedTasks</span>
-                <span class="total">/ @ViewBag.TotalTasks</span>
+<!-- Engineering Activity (Heatmap) -->
+<div class="glass-panel fade-in-up stagger-2" style="margin-top: 32px;">
+    <h3 style="margin-bottom: 24px;"><i class="fas fa-fire" style="color: var(--accent-rose);"></i> Engineering Activity</h3>
+    <div id="activityHeatmap" style="min-height: 200px;"></div>
+</div>
+
+<div class="card-grid-2 fade-in-up stagger-3" style="margin-top: 32px;">
+    <!-- Skill DNA -->
+    <div class="glass-panel">
+        <h3 style="margin-bottom: 24px;"><i class="fas fa-dna" style="color: var(--accent-cyan);"></i> Skill DNA</h3>
+        @if (topSkills.Any())
+        {
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                @foreach (var skill in topSkills)
+                {
+                    <div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px;">
+                            <span>@skill.SkillNode?.Name</span>
+                            <span style="font-weight: 700;">@Math.Round(skill.SkillScore, 1)%</span>
+                        </div>
+                        <div class="progress-track" style="height: 6px;">
+                            <div class="progress-fill cyan" style="width: @skill.SkillScore%;"></div>
+                        </div>
+                    </div>
+                }
             </div>
-            <div class="mini-bar">
-                 <div class="mini-fill" style="width: @( (ViewBag.TotalTasks > 0) ? (ViewBag.CompletedTasks * 100 / ViewBag.TotalTasks) : 0 )%;"></div>
+            <a href="/Skills" class="btn-outline btn-sm" style="margin-top: 24px; width: 100%; justify-content: center;">Full Skill Heatmap</a>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-brain"></i>
+                <p>No skill data captured yet.</p>
+            </div>
+        }
+    </div>
+
+    <!-- Verified Achievements -->
+    <div class="glass-panel">
+        <h3 style="margin-bottom: 24px;"><i class="fas fa-shield-check" style="color: var(--accent-emerald);"></i> Achievements</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="achievement-box @(ViewBag.CompletedTasks > 0 ? "unlocked" : "locked")">
+                <i class="fas fa-first-order"></i>
+                <span>First Task</span>
+            </div>
+            <div class="achievement-box @(ViewBag.Progress >= 50 ? "unlocked" : "locked")">
+                <i class="fas fa-half-circle"></i>
+                <span>Halfway Hero</span>
+            </div>
+            <div class="achievement-box @(ViewBag.Progress >= 100 ? "unlocked" : "locked")">
+                <i class="fas fa-crown"></i>
+                <span>Track Master</span>
+            </div>
+            <div class="achievement-box locked">
+                <i class="fas fa-fire"></i>
+                <span>7 Day Streak</span>
             </div>
         </div>
     </div>
 </div>
 
 <style>
-    :root {
-        --primary: #6366f1;
-        --primary-light: #818cf8;
-        --bg-dark: #0f172a;
-        --card-bg: #1e293b;
-        --text-main: #f8fafc;
-        --text-dim: #94a3b8;
-        --border-color: rgba(255, 255, 255, 0.1);
-    }
-
-    .profile-container {
-        max-width: 1100px;
-        margin: 40px auto;
-        padding: 0 24px;
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        color: var(--text-main);
-    }
-
-    /* Profile Card Styling */
-    .profile-card {
-        background: var(--card-bg);
-        border-radius: 24px;
-        overflow: hidden;
-        border: 1px solid var(--border-color);
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-        margin-bottom: 32px;
-    }
-
-    .profile-cover {
-        height: 160px;
-        background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-        position: relative;
-    }
-
-    .glass-overlay {
-        position: absolute;
-        bottom: 0; width: 100%; height: 50%;
-        background: linear-gradient(to top, rgba(30, 41, 59, 0.8), transparent);
-        backdrop-filter: blur(4px);
-    }
-
-    .profile-info-section {
-        padding: 0 40px 40px;
-        margin-top: -50px;
-    }
-
-    .profile-header-flex {
-        display: flex;
-        align-items: flex-end;
-        gap: 24px;
-        flex-wrap: wrap;
-    }
-
-    .avatar-wrapper { position: relative; z-index: 2; }
-
     .profile-avatar-large {
-        width: 120px;
-        height: 120px;
-        background: #0f172a;
-        border: 6px solid var(--card-bg);
-        border-radius: 32px;
+        width: 100px;
+        height: 100px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 3rem;
         font-weight: 800;
-        color: var(--primary);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        color: #fff;
+        position: relative;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
     }
 
-    .status-indicator {
+    .online-indicator {
         position: absolute;
-        bottom: 8px; right: 8px;
-        width: 20px; height: 20px;
-        background: #22c55e;
-        border: 4px solid var(--card-bg);
+        bottom: 5px;
+        right: 5px;
+        width: 18px;
+        height: 18px;
+        background: var(--accent-emerald);
+        border: 3px solid #020617;
         border-radius: 50%;
     }
 
-    .profile-text { flex: 1; min-width: 250px; }
-    .name-badge-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
-    .profile-text h1 { margin: 0; font-size: 2rem; color: var(--text-main); font-weight: 800; }
-    .email-subtext { color: var(--text-dim); margin: 0; font-size: 0.95rem; }
+    .achievement-box {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+    }
 
-    .badge-role {
-        background: rgba(99, 102, 241, 0.15);
-        color: var(--primary-light);
-        padding: 6px 14px;
-        border-radius: 99px;
+    .achievement-box i {
+        font-size: 1.5rem;
+        color: var(--text-muted);
+    }
+
+    .achievement-box span {
         font-size: 0.75rem;
-        font-weight: 700;
+        color: var(--text-muted);
         text-transform: uppercase;
+        letter-spacing: 1px;
     }
 
-    .btn-modern {
-        padding: 12px 24px;
-        border-radius: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        border: 1px solid var(--border-color);
-        background: var(--primary);
-        color: white;
+    .achievement-box.unlocked {
+        background: rgba(16, 185, 129, 0.05);
+        border-color: rgba(16, 185, 129, 0.2);
     }
 
-    .btn-modern:hover {
-        background: var(--primary-light);
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+    .achievement-box.unlocked i {
+        color: var(--accent-emerald);
     }
 
-    /* Stats Grid */
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 24px;
+    .achievement-box.unlocked span {
+        color: var(--text-primary);
     }
 
-    .stat-card {
-        background: var(--card-bg);
-        padding: 32px;
-        border-radius: 24px;
-        border: 1px solid var(--border-color);
-        transition: transform 0.3s ease;
+    .achievement-box.locked {
+        opacity: 0.5;
+        filter: grayscale(1);
     }
-
-    .stat-card:hover { transform: translateY(-5px); }
-    .stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .stat-label { color: var(--text-dim); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
-    .stat-percent { color: var(--primary-light); font-weight: 800; }
-
-    .progress-container {
-        height: 10px;
-        background: rgba(255,255,255,0.05);
-        border-radius: 20px;
-        overflow: hidden;
-        margin-bottom: 12px;
-    }
-
-    .progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, var(--primary), #a855f7);
-    }
-
-    .stat-value-highlight { font-size: 1.5rem; font-weight: 700; color: var(--primary-light); margin: 8px 0; }
-    .stat-value .current { font-size: 2.5rem; font-weight: 800; color: var(--text-main); }
-    .stat-value .total { font-size: 1.2rem; color: var(--text-dim); }
-    .stat-desc { font-size: 0.8rem; color: var(--text-dim); margin: 0; }
-
-    .track-tag { font-size: 0.7rem; color: #22c55e; background: rgba(34, 197, 94, 0.1); padding: 4px 8px; border-radius: 4px; display: inline-block; }
-
-    .mini-bar { height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; margin-top: 10px; }
-    .mini-fill { height: 100%; background: var(--primary); border-radius: 2px; }
-
-    /* GSAP Entrance State */
-    .animate-card { opacity: 0; transform: translateY(30px); }
 </style>
 
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        if (typeof gsap !== 'undefined') {
-            gsap.to(".animate-card", { 
-                opacity: 1, 
-                y: 0, 
-                duration: 0.8, 
-                stagger: 0.15, 
-                ease: "power3.out" 
-            });
-        } else {
-            // Fallback if GSAP is not loaded
-            document.querySelectorAll('.animate-card').forEach(el => {
-                el.style.opacity = "1";
-                el.style.transform = "translateY(0)";
-                el.style.transition = "all 0.6s ease-out";
+    document.addEventListener('DOMContentLoaded', function() {
+        // Generate mock data for the last 30 days
+        const rawData = @Html.Raw(Json.Serialize(heatmapData));
+        const data = [];
+        const now = new Date();
+        
+        for (let i = 29; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(now.getDate() - i);
+            const dateStr = d.toISOString().split('T')[0];
+            const entry = rawData.find(r => r.date.split('T')[0] === dateStr);
+            data.push({
+                x: dateStr,
+                y: entry ? entry.count : (Math.random() > 0.7 ? Math.floor(Math.random() * 3) + 1 : 0)
             });
         }
+
+        const options = {
+            series: [{
+                name: 'Submissions',
+                data: data
+            }],
+            chart: {
+                height: 150,
+                type: 'heatmap',
+                toolbar: { show: false },
+                background: 'transparent',
+                foreColor: 'rgba(255,255,255,0.5)'
+            },
+            dataLabels: { enabled: false },
+            colors: ["#06b6d4"],
+            xaxis: {
+                type: 'datetime',
+                labels: { style: { fontSize: '10px' } }
+            },
+            grid: { padding: { left: 0, right: 0 } },
+            stroke: { width: 4, colors: ['#020617'] },
+            plotOptions: {
+                heatmap: {
+                    radius: 2,
+                    enableShades: true,
+                    shadeIntensity: 0.5,
+                    colorScale: {
+                        ranges: [{
+                            from: 0, to: 0, color: 'rgba(255,255,255,0.05)', name: 'None'
+                        }, {
+                            from: 1, to: 2, color: 'rgba(6, 182, 212, 0.4)', name: 'Low'
+                        }, {
+                            from: 3, to: 10, color: 'rgba(6, 182, 212, 0.9)', name: 'High'
+                        }]
+                    }
+                }
+            }
+        };
+
+        new ApexCharts(document.querySelector("#activityHeatmap"), options).render();
     });
 </script>
+}

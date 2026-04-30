@@ -1,76 +1,42 @@
 @{
-    ViewData["Title"] = "Login";
-    Layout = null;
+    ViewData["Title"] = "Sign In";
 }
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login - DevTrack</title>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <style>
-        .split-layout { display: flex; height: 100vh; }
-        .split-left { 
-            flex: 1; 
-            background: var(--accent-gradient); 
-            display: flex; 
-            align-items: center; 
-            justify-content: center;
-            color: white;
-            flex-direction: column;
-            padding: 2rem;
-        }
-        .split-right {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--bg-dark);
-        }
-        .auth-card {
-            width: 100%;
-            max-width: 400px;
-            padding: 2rem;
-        }
-    </style>
-</head>
-<body>
-    <div class="split-layout">
-        <div class="split-left">
-            <h1 style="font-size: 3rem; font-weight:700;">Welcome Back</h1>
-            <p style="font-size: 1.2rem; opacity: 0.9; margin-top: 1rem;">Continue your journey on DevTrack.</p>
+
+<div style="display: flex; justify-content: center; align-items: center; min-height: calc(100vh - var(--topbar-h) - 64px);">
+    <div class="glass-panel fade-in-up" style="width: 100%; max-width: 420px;">
+        <div style="text-align: center; margin-bottom: 32px;">
+            <div class="stat-icon cyan" style="margin: 0 auto 16px;"><i class="fas fa-sign-in-alt"></i></div>
+            <h2>Welcome Back</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Sign in to continue your journey</p>
         </div>
-        <div class="split-right" id="auth-panel">
-            <div class="auth-card">
-                <h2 style="margin-bottom: 2rem;">Sign In</h2>
-                @if (!ViewData.ModelState.IsValid)
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert-error" style="margin-bottom: 20px;">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
                 {
-                    <div style="color: #ef4444; margin-bottom: 1rem;">Invalid login attempt.</div>
+                    <div>@error.ErrorMessage</div>
                 }
-                <form method="post" asp-action="Login">
-                    <div class="form-group slide-up-el">
-                        <label class="form-label">Email Address</label>
-                        <input type="email" name="email" class="form-control" required />
-                    </div>
-                    <div class="form-group slide-up-el">
-                        <label class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control" required />
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
-                    <div style="margin-top: 1.5rem; text-align: center;">
-                        <span class="text-muted">Don't have an account?</span> 
-                        <a href="/Auth/Register" style="color: var(--accent-blue); text-decoration: none;">Register</a>
-                    </div>
-                </form>
             </div>
+        }
+
+        <form method="post" asp-action="Login">
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-input" placeholder="you@example.com" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-input" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 14px; font-size: 1rem; margin-top: 8px;">
+                <i class="fas fa-arrow-right"></i> Sign In
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 24px; font-size: 0.875rem;">
+            <span style="color: var(--text-muted);">Don't have an account?</span>
+            <a href="/Auth/Register" style="font-weight: 600;">Create one</a>
         </div>
     </div>
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script>
-        gsap.from("#auth-panel", { x: 50, opacity: 0, duration: 0.8, ease: "power3.out" });
-        gsap.from(".slide-up-el", { y: 20, opacity: 0, duration: 0.6, stagger: 0.1, delay: 0.3 });
-    </script>
-</body>
-</html>
+</div>

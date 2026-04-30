@@ -1,0 +1,147 @@
+<!-- Chat FAB Button -->
+<button class="chat-fab" id="chatFab" onclick="toggleChatPanel()" title="AI Mentor">
+    <i class="fas fa-comment-dots"></i>
+</button>
+
+<!-- Chat Panel -->
+<div class="chat-panel glass-panel" id="chatPanel" style="padding: 0;">
+    <div class="chat-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="stat-icon cyan" style="width: 32px; height: 32px; margin-bottom: 0;"><i class="fas fa-robot" style="font-size: 0.8rem;"></i></div>
+            <div>
+                <div style="font-weight: 600; font-size: 0.85rem;">AI Mentor</div>
+                <div style="font-size: 0.65rem; color: var(--accent-emerald);">● Online</div>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <select id="chatMode" class="form-select" style="width: 110px; padding: 4px 8px; font-size: 0.7rem;">
+                <option value="TaskAssistant">Assistant</option>
+                <option value="DebugPartner">Debugger</option>
+                <option value="CodeReviewer">Reviewer</option>
+                <option value="Interviewer">Interview</option>
+                <option value="Mentor">Mentor</option>
+            </select>
+            <button onclick="toggleChatPanel()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1rem;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+    <div class="chat-body" id="chatMessages">
+        <div class="chat-msg assistant">Hello! I'm your AI Mentor. How can I help you grow as an engineer today?</div>
+    </div>
+    <div class="chat-footer">
+        <input type="text" id="chatInput" placeholder="Ask anything..." onkeypress="if(event.key==='Enter')sendChat()" />
+        <button onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+
+<script>
+function toggleChatPanel() {
+    const panel = document.getElementById('chatPanel');
+    const fab = document.getElementById('chatFab');
+    if (panel.classList.contains('open')) {
+        panel.classList.remove('open');
+        fab.style.display = 'flex';
+    } else {
+        panel.classList.add('open');
+        fab.style.display = 'none';
+    }
+}
+
+async function sendChat() {
+    const input = document.getElementById('chatInput');
+    const body = document.getElementById('chatMessages');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    // Add user message
+    const userMsgDiv = document.createElement('div');
+    userMsgDiv.className = 'chat-msg user';
+    userMsgDiv.textContent = msg;
+    body.appendChild(userMsgDiv);
+    
+    input.value = '';
+    body.scrollTop = body.scrollHeight;
+
+    // Add loading indicator
+    const loadId = 'ld-' + Date.now();
+    const loadDiv = document.createElement('div');
+    loadDiv.className = 'chat-msg assistant';
+    loadDiv.id = loadId;
+    loadDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Thinking...';
+    body.appendChild(loadDiv);
+    body.scrollTop = body.scrollHeight;
+
+    try {
+        const mode = document.getElementById('chatMode').value;
+        const urlParams = window.location.pathname.split('/');
+        let taskId = null;
+        if (urlParams[1] === 'Tasks' && urlParams[2] === 'Details' && urlParams[3]) {
+            taskId = urlParams[3];
+        }
+
+        const res = await fetch('/Chat/SendMessage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ message: msg, mode: mode, taskId: taskId || "" })
+        });
+        const data = await res.json();
+        
+        const loader = document.getElementById(loadId);
+        if (loader) loader.remove();
+
+        if (data.success) {
+            const assistantMsgDiv = document.createElement('div');
+            assistantMsgDiv.className = 'chat-msg assistant';
+            
+            // Parse markdown and sanitize
+            const rawHtml = marked.parse(data.response);
+            assistantMsgDiv.innerHTML = DOMPurify.sanitize(rawHtml);
+            
+            body.appendChild(assistantMsgDiv);
+        } else {
+            const errDiv = document.createElement('div');
+            errDiv.className = 'chat-msg assistant';
+            errDiv.style.color = 'var(--accent-rose)';
+            errDiv.textContent = 'Error: ' + data.message;
+            body.appendChild(errDiv);
+        }
+    } catch (e) {
+        const loader = document.getElementById(loadId);
+        if (loader) loader.remove();
+        
+        const errDiv = document.createElement('div');
+        errDiv.className = 'chat-msg assistant';
+        errDiv.style.color = 'var(--accent-rose)';
+        errDiv.textContent = 'Network error. Check connection.';
+        body.appendChild(errDiv);
+    }
+    body.scrollTop = body.scrollHeight;
+}
+</script>
+
+<style>
+    /* Ensure markdown code blocks look good in chat */
+    .chat-msg.assistant pre {
+        background: rgba(0,0,0,0.3);
+        padding: 10px;
+        border-radius: 6px;
+        overflow-x: auto;
+        margin: 10px 0;
+        border: 1px solid var(--glass-border);
+    }
+    .chat-msg.assistant code {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+        color: var(--accent-cyan);
+    }
+    .chat-msg.assistant p {
+        margin-bottom: 8px;
+    }
+    .chat-msg.assistant p:last-child {
+        margin-bottom: 0;
+    }
+</style>

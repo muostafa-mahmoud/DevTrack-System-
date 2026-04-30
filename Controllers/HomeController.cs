@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using DevTrackSystem.Data;
 using DevTrackSystem.Models;
+using DevTrackSystem.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using System.Linq;
+using System;
 
 namespace DevTrackSystem.Controllers
 {
@@ -12,11 +14,13 @@ namespace DevTrackSystem.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IProgressService _progressService;
 
-        public HomeController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public HomeController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IProgressService progressService)
         {
             _context = context;
             _userManager = userManager;
+            _progressService = progressService;
         }
 
         public async Task<IActionResult> Index()
@@ -24,29 +28,33 @@ namespace DevTrackSystem.Controllers
             // Global Stats for Guest View
             ViewBag.TotalStudents = await _userManager.Users.CountAsync();
             ViewBag.TotalTracks = await _context.Tracks.CountAsync();
+            ViewBag.ActiveTasks = await _context.EngineeringTasks.CountAsync();
 
             if (User.Identity.IsAuthenticated)
             {
                 var user = await _userManager.GetUserAsync(User);
-
-                // Extract only the First Name
-                string firstName = user?.Name?.Split(' ')[0] ?? "Developer";
+                string firstName = user?.Name?.Split(' ')[0] ?? "Admin";
                 ViewBag.FirstName = firstName;
 
-                // Calculate Real-time Progress
-                var tasks = await _context.Tasks.Where(t => t.UserId == user.Id).ToListAsync();
-                double percentage = 0;
-                if (tasks.Any())
+                // CHECK ROLE: Admin vs Student
+                bool isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
+                ViewBag.IsAdmin = isAdmin;
+
+                if (isAdmin)
                 {
-                    var completed = tasks.Count(t => t.IsCompleted);
-                    percentage = (double)completed / tasks.Count * 100;
+                    ViewBag.SystemStatus = "Optimal";
+                    ViewBag.EnrollmentCount = await _context.UserTracks.CountAsync();
+                    ViewBag.TotalSubmissions = await _context.TaskSubmissions.CountAsync();
                 }
                 else
                 {
-                    percentage = user?.CompletionPercentage ?? 0;
-                }
+                    // Use ProgressService for accurate calculations
+                    double progress = await _progressService.CalculateUserProgressAsync(user.Id);
+                    ViewBag.UserProgress = Math.Round(progress, 0);
 
-                ViewBag.UserProgress = Math.Round(percentage, 0);
+                    var userTrack = await _context.UserTracks.Include(ut => ut.Track).FirstOrDefaultAsync(ut => ut.UserId == user.Id);
+                    ViewBag.TrackName = userTrack?.Track?.Name ?? "General Engineering";
+                }
             }
 
             return View();

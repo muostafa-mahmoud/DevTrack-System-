@@ -1,0 +1,121 @@
+@model IEnumerable<EngineeringTask>
+@{
+    ViewData["Title"] = "Engineering Tasks";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Mission Tasks</h1>
+    <p class="page-subtitle">Production-grade engineering challenges. Solve them to advance your roadmap.</p>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    var groupedByPhase = Model.GroupBy(t => t.Phase).OrderBy(g => g.Key?.Order ?? 0);
+
+    foreach (var group in groupedByPhase)
+    {
+        var phase = group.Key;
+        <div class="glass-panel fade-in-up" style="margin-bottom: 32px; border-left: 4px solid var(--accent-indigo);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <div>
+                    <div class="badge badge-indigo" style="margin-bottom: 8px;">PHASE @(phase?.Order ?? 0): @(phase?.Phase.ToString().ToUpper() ?? "UNKNOWN")</div>
+                    <h2 style="font-size: 1.5rem;">@(phase?.Title ?? "Uncategorized Tasks")</h2>
+                </div>
+                <div class="stat-mini" style="text-align: right;">
+                    <span class="label">Progress</span>
+                    <span class="value" style="color: var(--accent-emerald);">@(group.Count()) Tasks</span>
+                </div>
+            </div>
+
+            <div style="display: grid; gap: 16px;">
+                @foreach (var task in group.OrderBy(t => t.Difficulty))
+                {
+                    <a href="/Tasks/Details/@task.Id" style="text-decoration: none;">
+                        <div class="task-card">
+                            <div class="stat-icon @(task.Difficulty <= TaskDifficulty.Easy ? "emerald" : task.Difficulty == TaskDifficulty.Medium ? "amber" : "rose")">
+                                <i class="fas fa-terminal"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <div class="task-title">@task.Title</div>
+                                <div class="task-meta">
+                                    <span><i class="fas fa-clock"></i> ~@task.EstimatedMinutes min</span>
+                                    <span style="margin: 0 8px; opacity: 0.3;">|</span>
+                                    <span><i class="fas fa-microchip"></i> @(task.Language ?? "Any")</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <span class="difficulty-tag @task.Difficulty.ToString().ToLower()">@task.Difficulty</span>
+                                <i class="fas fa-arrow-right arrow"></i>
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="glass-panel empty-state fade-in-up">
+        <div class="stat-icon rose" style="margin: 0 auto 20px;"><i class="fas fa-exclamation-triangle"></i></div>
+        <h3>No Tasks Found</h3>
+        <p>Your current track hasn't generated any tasks yet, or you haven't unlocked this phase.</p>
+        <div style="margin-top: 24px;">
+            <a href="/Assessment/Index" class="btn-primary"><i class="fas fa-redo"></i> Refresh Track</a>
+        </div>
+    </div>
+}
+
+<style>
+    .task-card {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 20px;
+        background: rgba(255,255,255,0.03);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--glass-border);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .task-card:hover {
+        background: rgba(255,255,255,0.06);
+        border-color: var(--glass-border-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .task-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        margin-bottom: 4px;
+    }
+    .task-meta {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+    }
+    .difficulty-tag {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+    }
+    .difficulty-tag.trivial, .difficulty-tag.easy { background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); }
+    .difficulty-tag.medium { background: rgba(245, 158, 11, 0.1); color: var(--accent-amber); }
+    .difficulty-tag.hard, .difficulty-tag.expert { background: rgba(244, 63, 94, 0.1); color: var(--accent-rose); }
+    
+    .task-card .arrow {
+        color: var(--text-muted);
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: all 0.3s ease;
+    }
+    .task-card:hover .arrow {
+        opacity: 1;
+        transform: translateX(0);
+        color: var(--accent-indigo);
+    }
+</style>

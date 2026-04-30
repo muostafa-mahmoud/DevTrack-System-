@@ -32,6 +32,16 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Register Custom Services
 builder.Services.AddScoped<IProgressService, ProgressService>();
+builder.Services.AddScoped<IAIChatService, AIChatService>();
+builder.Services.AddScoped<ISkillScoringService, SkillScoringService>();
+builder.Services.AddScoped<ITaskEvaluationService, TaskEvaluationService>();
+builder.Services.AddScoped<IJobMatchingService, JobMatchingService>();
+builder.Services.AddScoped<IPortfolioService, PortfolioService>();
+builder.Services.AddScoped<ITrackGenerationService, TrackGenerationService>();
+builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddScoped<ICertificationService, CertificationService>();
+builder.Services.AddHttpClient<IGeminiService, GeminiService>();
+builder.Services.AddHostedService<MarketAlignmentService>();
 
 var app = builder.Build();
 

@@ -1,101 +1,81 @@
-@model IEnumerable<DevTrackSystem.Models.TaskItem>
+@model IEnumerable<EngineeringTask>
 @{
     ViewData["Title"] = "Dashboard";
-    double progress = ViewBag.ProgressPercentage ?? 0.0;
-    string trackName = ViewBag.TrackName;
 }
 
-<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
-    <div>
-        <h1 style="font-size: 2rem;">Welcome back to your <span style="color: var(--accent-blue);">@trackName</span> track.</h1>
-        <p class="text-muted">Here is your current progress and upcoming tasks.</p>
+<div class="page-header">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Welcome back! Track your engineering journey.</p>
+</div>
+
+<!-- Stats -->
+<div class="stat-grid fade-in-up" style="margin-bottom: 32px;">
+    <div class="glass-panel stat-card cyan">
+        <div class="stat-icon cyan"><i class="fas fa-road"></i></div>
+        <div class="stat-value" style="font-size: 1.5rem;">@(ViewBag.TrackName ?? "No Track")</div>
+        <div class="stat-label">Current Track</div>
     </div>
-    @if(progress >= 99.0)
+    <div class="glass-panel stat-card indigo">
+        <div class="stat-icon indigo"><i class="fas fa-chart-line"></i></div>
+        <div class="stat-value">@(ViewBag.ProgressPercentage ?? 0)%</div>
+        <div class="stat-label">Overall Progress</div>
+        <div class="progress-track" style="margin-top: 12px;">
+            <div class="progress-fill" style="width: @(ViewBag.ProgressPercentage ?? 0)%;"></div>
+        </div>
+    </div>
+    <div class="glass-panel stat-card emerald">
+        <div class="stat-icon emerald"><i class="fas fa-tasks"></i></div>
+        <div class="stat-value">@(Model?.Count() ?? 0)</div>
+        <div class="stat-label">Upcoming Tasks</div>
+    </div>
+</div>
+
+<!-- Upcoming Tasks -->
+<div class="glass-panel fade-in-up stagger-2">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3>Next in Roadmap</h3>
+        <a href="/Tasks?trackSlug=@ViewBag.TrackSlug" class="btn-outline btn-sm"><i class="fas fa-arrow-right"></i> View Full Roadmap</a>
+    </div>
+
+    @if (Model != null && Model.Any())
     {
-        <div>
-            <a href="/Certification" class="btn btn-primary" style="padding: 12px 24px; font-size: 1.1rem; background: var(--accent-gradient); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
-                Claim Certificate
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Phase</th>
+                    <th>Difficulty</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var task in Model)
+                {
+                    <tr>
+                        <td style="font-weight: 600; color: var(--text-primary);">@task.Title</td>
+                        <td>@(task.Phase?.Title ?? "—")</td>
+                        <td>
+                            <span class="badge badge-@(task.Difficulty >= TaskDifficulty.Hard ? "rose" : task.Difficulty == TaskDifficulty.Medium ? "amber" : "cyan")">
+                                @task.Difficulty
+                            </span>
+                        </td>
+                        <td>
+                            <a href="/Tasks/Details/@task.Id" class="btn-primary btn-sm" style="padding: 4px 12px; font-size: 0.75rem;">Start</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>No pending tasks</h3>
+            <p>You've completed all tasks in your current track or haven't started yet.</p>
+            <a href="/Assessment" class="btn-primary" style="margin-top: 16px;">
+                <i class="fas fa-clipboard-check"></i> Take Assessment
             </a>
         </div>
     }
 </div>
-
-<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-bottom: 2rem;">
-    <!-- Progress Circle Chart -->
-    <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
-        <h3 style="margin-bottom: 1rem; width: 100%; text-align: left;">Track Completion</h3>
-        <div style="position: relative; width: 200px; height: 200px;">
-            <canvas id="progressChart"></canvas>
-            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2rem; font-weight: 700;">
-                @(Math.Round(progress))%
-            </div>
-        </div>
-    </div>
-    
-    <!-- Next Steps -->
-    <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-            <h3>Upcoming Tasks</h3>
-            <a href="/Roadmap" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.9rem;">View Full Roadmap</a>
-        </div>
-        
-        <div>
-            @if(Model != null && Model.Any())
-            {
-                <ul style="list-style: none; padding: 0;">
-                @foreach (var task in Model)
-                {
-                    <li style="display: flex; justify-content: space-between; padding: 16px; border-bottom: 1px solid var(--border-color); align-items: center;" class="task-list-el">
-                        <div>
-                            <div style="font-weight: 500; font-size: 1.1rem; margin-bottom: 4px;">@task.Title</div>
-                            <div class="text-muted" style="font-size: 0.9rem;">Due: @(task.Deadline.HasValue ? task.Deadline.Value.ToString("MMM dd") : "No deadline")</div>
-                        </div>
-                        <a href="/Roadmap" class="btn" style="background: rgba(59, 130, 246, 0.1); color: var(--accent-blue);">Jump to Task</a>
-                    </li>
-                }
-                </ul>
-            }
-            else
-            {
-                <div class="text-muted" style="text-align: center; padding: 2rem;">No upcoming tasks. You are all caught up!</div>
-            }
-        </div>
-    </div>
-</div>
-
-@section Scripts {
-    <script>
-        // Chart.js init for progress
-        const ctx = document.getElementById('progressChart').getContext('2d');
-        const progressVal = @progress;
-        
-        const chart = new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                datasets: [{
-                    data: [progressVal, Math.max(0, 100 - progressVal)],
-                    backgroundColor: [
-                        '#8b5cf6', // accent purple
-                        '#1e293b'  // bg card hover
-                    ],
-                    borderWidth: 0,
-                    borderRadius: 5
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '80%',
-                plugins: { tooltip: { enabled: false } },
-                animation: {
-                    duration: 2000,
-                    easing: 'easeOutQuart'
-                }
-            }
-        });
-
-        // GSAP List Animation
-        gsap.from(".task-list-el", { x: -30, opacity: 0, duration: 0.6, stagger: 0.1, delay: 0.2 });
-    </script>
-}

@@ -2,6 +2,7 @@ using DevTrackSystem.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
+using DevTrackSystem.Models;
 
 namespace DevTrackSystem.Services
 {
@@ -21,23 +22,39 @@ namespace DevTrackSystem.Services
 
         public async Task<double> CalculateUserProgressAsync(string userId)
         {
-            var taskCount = await _context.Tasks.Where(t => t.UserId == userId).CountAsync();
-            if (taskCount == 0) return 0;
+            var userTrack = await _context.UserTracks
+                .Include(ut => ut.Track)
+                .FirstOrDefaultAsync(ut => ut.UserId == userId);
 
-            var completedTasks = await _context.Tasks.Where(t => t.UserId == userId && t.IsCompleted).CountAsync();
-            var userSoftSkills = await _context.UserSoftSkills.Where(s => s.UserId == userId).CountAsync();
-            var completedSoftSkills = await _context.UserSoftSkills.Where(s => s.UserId == userId && s.IsCompleted).CountAsync();
-            
-            // Assume Roadmap has Projects. For simplicity we check if there are global projects joined to roadmap...
-            // "completed projects" isn't fully flushed so we will approximate based on tasks mostly here.
-            
-            int totalItems = taskCount + userSoftSkills;
-            if (totalItems == 0) return 0;
+            if (userTrack == null) return 0;
 
-            int completedItems = completedTasks + completedSoftSkills;
+            // 1. Calculate Technical Progress
+            var trackTasks = await _context.EngineeringTasks
+                .Where(t => t.Phase.TrackId == userTrack.TrackId)
+                .ToListAsync();
+
+            if (!trackTasks.Any()) return 0;
+
+            var passedTaskIds = await _context.TaskSubmissions
+                .Where(s => s.UserId == userId && s.Status == SubmissionStatus.Pass)
+                .Select(s => s.TaskId)
+                .Distinct()
+                .ToListAsync();
+
+            double techProgress = (double)passedTaskIds.Count / trackTasks.Count;
+
+            // 2. Calculate Soft Skill Progress
+            var totalSoft = await _context.SoftSkills.CountAsync();
+            var completedSoft = await _context.UserSoftSkills
+                .Where(s => s.UserId == userId && s.IsCompleted)
+                .CountAsync();
+
+            double softProgress = totalSoft > 0 ? (double)completedSoft / totalSoft : 0;
+
+            // Weighted average: 80% tech, 20% soft
+            double finalPercentage = ((techProgress * 0.8) + (softProgress * 0.2)) * 100;
             
-            double percentage = ((double)completedItems / totalItems) * 100;
-            return percentage;
+            return System.Math.Round(finalPercentage, 1);
         }
     }
 }

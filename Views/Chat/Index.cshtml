@@ -1,0 +1,79 @@
+@model ChatSession
+@{
+    ViewData["Title"] = "AI Mentor";
+}
+
+<div class="page-header">
+    <h1 class="page-title">AI Mentor Chat</h1>
+    <p class="page-subtitle">Your personal engineering mentor — Socratic method, never gives answers.</p>
+</div>
+
+<div class="glass-panel fade-in-up" style="height: calc(100vh - 260px); display: flex; flex-direction: column;">
+    <!-- Chat Mode Selector -->
+    <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+        <a href="/Chat?mode=TaskAssistant" class="badge @(ViewBag.Mode.ToString() == "TaskAssistant" ? "badge-cyan" : "")" style="padding: 8px 14px; cursor: pointer;">Task Assistant</a>
+        <a href="/Chat?mode=DebugPartner" class="badge @(ViewBag.Mode.ToString() == "DebugPartner" ? "badge-cyan" : "")" style="padding: 8px 14px; cursor: pointer;">Debug Partner</a>
+        <a href="/Chat?mode=CodeReviewer" class="badge @(ViewBag.Mode.ToString() == "CodeReviewer" ? "badge-cyan" : "")" style="padding: 8px 14px; cursor: pointer;">Code Reviewer</a>
+        <a href="/Chat?mode=Interviewer" class="badge @(ViewBag.Mode.ToString() == "Interviewer" ? "badge-cyan" : "")" style="padding: 8px 14px; cursor: pointer;">Interviewer</a>
+        <a href="/Chat?mode=Mentor" class="badge @(ViewBag.Mode.ToString() == "Mentor" ? "badge-cyan" : "")" style="padding: 8px 14px; cursor: pointer;">Career Mentor</a>
+    </div>
+
+    <!-- Messages Area -->
+    <div id="chatArea" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 8px;">
+        @if (Model?.Messages != null && Model.Messages.Any())
+        {
+            @foreach (var msg in Model.Messages.OrderBy(m => m.Timestamp))
+            {
+                <div class="chat-msg @msg.Role">@msg.Content</div>
+            }
+        }
+        else
+        {
+            <div class="chat-msg assistant">Hello! I'm your AI Mentor in <strong>@ViewBag.Mode</strong> mode. Ask me anything about engineering — I'll guide you, never give away the answer.</div>
+        }
+    </div>
+
+    <!-- Input -->
+    <div style="display: flex; gap: 8px; margin-top: 16px;">
+        <input type="text" id="msgInput" class="form-input" placeholder="Type your question..." onkeypress="if(event.key==='Enter')sendMsg()" style="flex: 1;" />
+        <button class="btn-primary" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+async function sendMsg() {
+    const input = document.getElementById('msgInput');
+    const area = document.getElementById('chatArea');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    area.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+    input.value = '';
+    area.scrollTop = area.scrollHeight;
+
+    const loadId = 'ld-' + Date.now();
+    area.innerHTML += `<div class="chat-msg assistant" id="${loadId}"><i class="fas fa-spinner fa-spin"></i> Thinking...</div>`;
+    area.scrollTop = area.scrollHeight;
+
+    try {
+        const res = await fetch('/Chat/SendMessage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ message: msg, mode: '@ViewBag.Mode', taskId: '@(ViewBag.TaskId ?? "")' })
+        });
+        const data = await res.json();
+        document.getElementById(loadId)?.remove();
+        if (data.success) {
+            area.innerHTML += `<div class="chat-msg assistant">${data.response.replace(/\n/g, '<br>')}</div>`;
+        } else {
+            area.innerHTML += `<div class="chat-msg assistant" style="color: var(--accent-rose);">Error: ${data.message}</div>`;
+        }
+    } catch(e) {
+        document.getElementById(loadId)?.remove();
+        area.innerHTML += `<div class="chat-msg assistant" style="color: var(--accent-rose);">Network error.</div>`;
+    }
+    area.scrollTop = area.scrollHeight;
+}
+</script>
+}

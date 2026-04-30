@@ -1,65 +1,125 @@
-@model IEnumerable<DevTrackSystem.Models.Project>
+@model IEnumerable<DevProject>
 @{
-    ViewData["Title"] = "Your Projects";
+    ViewData["Title"] = "Capstone Projects";
 }
 
-<div style="margin-bottom: 2rem;">
-    <h1 style="font-size: 2rem;">Projects</h1>
-    <p class="text-muted">Apply your knowledge. Submit links to your hosted projects or repositories.</p>
+<div class="page-header">
+    <h1 class="page-title">Engineering Capstones</h1>
+    <p class="page-subtitle">Complex, end-to-end projects that simulate real-world client requirements.</p>
 </div>
 
-<div class="projects-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem;">
-    @if(Model == null || !Model.Any())
-    {
-        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 4rem;">
-            <div style="font-size: 3rem; margin-bottom: 1rem;">🚀</div>
-            <h3>Keep learning!</h3>
-            <p class="text-muted">Projects will appear here once you advance in your roadmap.</p>
-        </div>
-    }
-    else
-    {
-        foreach (var project in Model)
+@if (Model != null && Model.Any())
+{
+    <div style="display: flex; flex-direction: column; gap: 32px; padding-bottom: 60px;">
+        @{ int idx = 0; }
+        @foreach (var project in Model)
         {
-            <div class="card project-card" style="display: flex; flex-direction: column;">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
-                    <h3 style="font-size: 1.25rem;">@project.Title</h3>
-                    @if (project.IsSubmitted)
-                    {
-                        <span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 500;">Submitted</span>
-                    }
-                    else
-                    {
-                        <span style="background: rgba(234, 179, 8, 0.2); color: #facc15; padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 500;">Pending</span>
-                    }
-                </div>
-                
-                <p class="text-muted" style="margin-bottom: 2rem; flex-grow: 1;">Complete all core roadmap tasks to gather the skills required for this project.</p>
-                
-                @if (project.IsSubmitted)
-                {
-                    <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: auto;">
-                        <span class="text-muted" style="font-size: 0.9rem;">Your Submission:</span>
-                        <a href="@project.SubmissionUrl" target="_blank" style="color: var(--accent-blue); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px;">@project.SubmissionUrl</a>
-                    </div>
-                }
-                else
-                {
-                    <form asp-action="SubmitProject" method="post" style="margin-top: auto;">
-                        <input type="hidden" name="projectId" value="@project.Id" />
-                        <div class="form-group">
-                            <input type="url" class="form-control" name="submissionUrl" placeholder="https://github.com/..." required />
+            idx++;
+            var submission = project.Submissions.FirstOrDefault();
+            bool isSubmitted = submission != null && submission.ReviewStatus != ProjectReviewStatus.NotSubmitted;
+            DateTime deadline = project.CreatedAt.AddDays(project.DurationDays);
+            bool isNearDeadline = DateTime.UtcNow > deadline.AddDays(-3);
+            
+            <div class="glass-panel fade-in-up stagger-@idx" style="padding: 0; overflow: hidden;">
+                <div style="display: flex; flex-wrap: wrap;">
+                    <!-- Left: Project Info -->
+                    <div style="flex: 1.5; padding: 32px; min-width: 300px; border-right: 1px solid var(--glass-border);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                            <div>
+                                <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                                    <span class="badge badge-indigo">Tier @project.DifficultyTier</span>
+                                    <span class="badge @(isNearDeadline ? "badge-rose" : "badge-emerald")">
+                                        <i class="fas fa-calendar-alt"></i> Deadline: @deadline.ToString("MMM dd")
+                                    </span>
+                                </div>
+                                <h2 style="font-size: 1.8rem;">@project.Title</h2>
+                            </div>
+                            @if (isSubmitted)
+                            {
+                                <div style="text-align: right;">
+                                    <span class="badge @(submission.ReviewStatus == ProjectReviewStatus.Approved ? "badge-emerald" : "badge-amber")" style="margin-bottom: 4px; display: inline-block;">
+                                        <i class="fas @(submission.ReviewStatus == ProjectReviewStatus.Approved ? "fa-check-double" : "fa-clock")"></i> 
+                                        @submission.ReviewStatus
+                                    </span>
+                                    @if (submission.IsLate)
+                                    {
+                                        <div style="color: var(--accent-rose); font-size: 0.7rem; font-weight: 700;"><i class="fas fa-exclamation-circle"></i> Late Submission</div>
+                                    }
+                                </div>
+                            }
                         </div>
-                        <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Project</button>
-                    </form>
-                }
+
+                        <h4 style="color: var(--accent-cyan); margin-bottom: 12px;">The Problem</h4>
+                        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px;">@project.ProblemStatement</p>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                            <div>
+                                <h5 style="color: var(--text-primary); margin-bottom: 8px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">Tech Stack</h5>
+                                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                                    @foreach (var tech in (project.TechStackJson ?? "[]").Trim('[', ']').Split(',').Select(s => s.Trim('"', ' ')))
+                                    {
+                                        <span class="badge" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">@tech</span>
+                                    }
+                                </div>
+                            </div>
+                            <div>
+                                <h5 style="color: var(--text-primary); margin-bottom: 8px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">Key Features</h5>
+                                <ul style="color: var(--text-muted); font-size: 0.8rem; padding-left: 16px; margin: 0;">
+                                    @foreach (var feat in (project.FeaturesJson ?? "[]").Trim('[', ']').Split(',').Take(3).Select(s => s.Trim('"', ' ')))
+                                    {
+                                        <li>@feat</li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Submission Form -->
+                    <div style="flex: 1; padding: 32px; min-width: 300px; background: rgba(0,0,0,0.1);">
+                        <h4 style="margin-bottom: 20px;">@(isSubmitted ? "Update Submission" : "Submit Your Work")</h4>
+                        
+                        <form method="post" asp-action="SubmitProject" class="form-grid" style="gap: 16px;">
+                            <input type="hidden" name="projectId" value="@project.Id" />
+                            
+                            <div class="form-group">
+                                <label class="form-label">Repository URL</label>
+                                <input type="url" name="repoUrl" class="form-input" placeholder="https://github.com/..." value="@submission?.RepoUrl" required />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Proof of Work (Loom/LinkedIn/Demo)</label>
+                                <input type="url" name="proofUrl" class="form-input" placeholder="https://loom.com/share/..." value="@submission?.ProofUrl" required />
+                                <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 4px;">Video demo or public post as proof of completion.</p>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Cover Letter / Notes</label>
+                                <textarea name="notes" class="form-textarea" style="min-height: 80px;" placeholder="Briefly explain your architectural choices...">@submission?.Notes</textarea>
+                            </div>
+
+                            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 8px;">
+                                <i class="fas fa-upload"></i> @(isSubmitted ? "Re-submit" : "Finalize Submission")
+                            </button>
+                        </form>
+
+                        @if (isSubmitted && !string.IsNullOrEmpty(submission.ReviewFeedback))
+                        {
+                            <div style="margin-top: 24px; padding: 16px; background: rgba(245, 158, 11, 0.05); border: 1px dashed var(--accent-amber); border-radius: 8px;">
+                                <h5 style="color: var(--accent-amber); font-size: 0.75rem; margin-bottom: 8px;">Reviewer Feedback</h5>
+                                <p style="font-size: 0.8rem; color: var(--text-secondary);">@submission.ReviewFeedback</p>
+                            </div>
+                        }
+                    </div>
+                </div>
             </div>
         }
-    }
-</div>
-
-@section Scripts {
-    <script>
-        gsap.from(".project-card", { y: 40, opacity: 0, duration: 0.6, stagger: 0.15, ease: "power2.out" });
-    </script>
+    </div>
+}
+else
+{
+    <div class="glass-panel empty-state fade-in-up">
+        <i class="fas fa-project-diagram"></i>
+        <h3>No Projects Available</h3>
+        <p>Complete your roadmap phases to unlock capstone projects.</p>
+    </div>
 }

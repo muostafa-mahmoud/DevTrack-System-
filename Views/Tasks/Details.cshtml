@@ -1,0 +1,143 @@
+@model EngineeringTask
+@{
+    ViewData["Title"] = Model.Title;
+    var submissions = ViewBag.Submissions as List<TaskSubmission> ?? new List<TaskSubmission>();
+}
+
+<div class="page-header" style="margin-bottom: 24px;">
+    <a href="/Tasks" style="font-size: 0.8rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px;">
+        <i class="fas fa-arrow-left"></i> Back to Tasks
+    </a>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+            <h1 class="page-title">@Model.Title</h1>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                <span class="badge badge-indigo">@Model.Phase?.Title</span>
+                <span class="badge @(Model.Difficulty <= TaskDifficulty.Easy ? "badge-emerald" : Model.Difficulty <= TaskDifficulty.Medium ? "badge-amber" : "badge-rose")">@Model.Difficulty</span>
+                <span class="badge badge-cyan">@Model.Language</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-grid-2">
+    <!-- Left: Task Info -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="glass-panel fade-in-up">
+            <h4 style="margin-bottom: 12px; color: var(--accent-cyan);">Goal</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">@Model.Goal</p>
+        </div>
+        <div class="glass-panel fade-in-up stagger-1">
+            <h4 style="margin-bottom: 12px; color: var(--accent-indigo);">Input</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">@Model.InputDescription</p>
+        </div>
+        <div class="glass-panel fade-in-up stagger-2">
+            <h4 style="margin-bottom: 12px; color: var(--accent-emerald);">Expected Output</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">@Model.ExpectedOutputDescription</p>
+        </div>
+        <div class="glass-panel fade-in-up stagger-3">
+            <h4 style="margin-bottom: 12px; color: var(--accent-amber);">Constraints</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; font-family: 'JetBrains Mono', monospace; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 6px; white-space: pre-wrap;">@Model.Constraints</p>
+        </div>
+    </div>
+
+    <!-- Right: Monaco Editor -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="glass-panel fade-in-up stagger-2" style="padding: 0; overflow: hidden; border: 1px solid var(--glass-border);">
+            <div style="padding: 12px 16px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+                <h4 style="margin: 0; font-size: 0.85rem;"><i class="fas fa-terminal"></i> Code Editor</h4>
+                <div class="badge badge-cyan" style="font-size: 0.7rem;">@Model.Language</div>
+            </div>
+            
+            <div id="monacoContainer" style="height: 400px; width: 100%;"></div>
+            
+            <div style="padding: 16px; background: rgba(255,255,255,0.02);">
+                <button class="btn-primary" style="width: 100%; justify-content: center;" onclick="submitCode()">
+                    <i class="fas fa-paper-plane"></i> Submit Solution
+                </button>
+                <div id="resultArea" style="margin-top: 16px;"></div>
+            </div>
+        </div>
+
+        @if (submissions.Any())
+        {
+            <div class="glass-panel fade-in-up stagger-3">
+                <h4 style="margin-bottom: 12px;">Submission History</h4>
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Status</th><th>Score</th></tr></thead>
+                    <tbody>
+                        @foreach (var sub in submissions.Take(5))
+                        {
+                            <tr>
+                                <td>@sub.SubmittedAt.ToString("MMM dd, HH:mm")</td>
+                                <td><span class="badge @(sub.Status == SubmissionStatus.Pass ? "badge-emerald" : "badge-rose")">@sub.Status</span></td>
+                                <td>@sub.Score%</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+<script>
+    let editor;
+    require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
+    
+    require(['vs/editor/editor.main'], function() {
+        editor = monaco.editor.create(document.getElementById('monacoContainer'), {
+            value: "// Write your @Model.Language solution here...\n\n",
+            language: '@Model.Language'.toLowerCase() === 'c#' ? 'csharp' : '@Model.Language'.toLowerCase(),
+            theme: 'vs-dark',
+            automaticLayout: true,
+            fontSize: 14,
+            fontFamily: "'JetBrains Mono', monospace",
+            minimap: { enabled: false },
+            scrollBeyondLastLine: false,
+            roundedSelection: true,
+            scrollbar: {
+                vertical: 'visible',
+                horizontal: 'visible',
+                useShadows: false,
+                verticalScrollbarSize: 10,
+                horizontalScrollbarSize: 10
+            },
+            padding: { top: 16, bottom: 16 }
+        });
+    });
+
+    async function submitCode() {
+        if (!editor) return;
+        const code = editor.getValue();
+        const result = document.getElementById('resultArea');
+        if (!code.trim()) return;
+
+        result.innerHTML = '<div class="badge badge-cyan"><i class="fas fa-spinner fa-spin"></i> Evaluating...</div>';
+
+        try {
+            const res = await fetch('/Tasks/Submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ taskId: '@Model.Id', submittedCode: code })
+            });
+            const data = await res.json();
+            if (data.success) {
+                const color = (data.status === 'Pass' || data.status === 'Passed') ? 'emerald' : 'rose';
+                result.innerHTML = `<div class="glass-panel" style="border-color: var(--accent-${color}); background: rgba(0,0,0,0.2);">
+                    <div style="font-weight: 700; color: var(--accent-${color}); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas ${color === 'emerald' ? 'fa-check-circle' : 'fa-times-circle'}"></i> ${data.status}
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Score: ${data.score}% • Tests: ${data.passed}/${data.total}</div>
+                </div>`;
+            } else {
+                result.innerHTML = `<div class="alert-error">${data.message}</div>`;
+            }
+        } catch(e) {
+            result.innerHTML = '<div class="alert-error">Network error</div>';
+        }
+    }
+</script>
+}

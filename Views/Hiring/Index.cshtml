@@ -1,0 +1,88 @@
+@model IEnumerable<JobPosting>
+@{
+    ViewData["Title"] = "Job Board";
+    var appliedJobs = ViewBag.Applications as List<int> ?? new List<int>();
+}
+
+<div class="page-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="page-title">Hiring Pipeline</h1>
+            <p class="page-subtitle">Jobs matched to your verified skill scores.</p>
+        </div>
+        <a href="/Hiring/CandidateDashboard" class="btn-outline btn-sm"><i class="fas fa-chart-bar"></i> Recruiter View</a>
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="card-grid fade-in-up">
+        @{ int idx = 0; }
+        @foreach (var job in Model)
+        {
+            idx++;
+            bool applied = appliedJobs.Contains(job.Id);
+            <div class="glass-panel hoverable fade-in-up stagger-@(idx % 6 + 1)">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                    <div>
+                        <h4 style="margin-bottom: 4px;">@job.Title</h4>
+                        <p style="color: var(--accent-cyan); font-size: 0.8rem; font-weight: 600;">@job.Company?.Name</p>
+                    </div>
+                    @if (job.IsRemote)
+                    {
+                        <span class="badge badge-emerald">Remote</span>
+                    }
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 12px;">@job.Description</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 0.8rem; color: var(--text-muted);">
+                    <span><i class="fas fa-map-marker-alt"></i> @(job.Location ?? "Anywhere")</span>
+                    <span style="color: var(--accent-emerald); font-weight: 600;">@job.SalaryRange</span>
+                </div>
+                @if (applied)
+                {
+                    <div class="btn-outline btn-sm" style="width: 100%; justify-content: center; pointer-events: none; opacity: 0.6;">
+                        <i class="fas fa-check"></i> Applied
+                    </div>
+                }
+                else
+                {
+                    <button class="btn-primary btn-sm" style="width: 100%; justify-content: center;" onclick="applyJob(@job.Id, this)">
+                        <i class="fas fa-paper-plane"></i> Quick Apply
+                    </button>
+                }
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="glass-panel empty-state fade-in-up">
+        <i class="fas fa-briefcase"></i>
+        <h3>No Jobs Matched</h3>
+        <p>Complete more tasks to improve your skill scores and unlock job matches.</p>
+    </div>
+}
+
+@section Scripts {
+<script>
+async function applyJob(jobId, btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Applying...';
+    try {
+        const res = await fetch('/Hiring/Apply', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ jobId: jobId })
+        });
+        const data = await res.json();
+        if (data.success) {
+            btn.innerHTML = '<i class="fas fa-check"></i> Applied (' + data.score + '% match)';
+            btn.classList.remove('btn-primary');
+            btn.classList.add('btn-outline');
+        } else {
+            btn.innerHTML = data.message;
+        }
+    } catch(e) { btn.innerHTML = 'Error'; }
+}
+</script>
+}

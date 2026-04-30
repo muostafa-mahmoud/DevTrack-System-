@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System;
+using System.Collections.Generic;
 
 namespace DevTrackSystem.Controllers
 {
@@ -25,49 +26,41 @@ namespace DevTrackSystem.Controllers
         public async Task<IActionResult> Index()
         {
             var user = await _userManager.GetUserAsync(User);
-            var userTrack = await _context.UserTracks.Include(ut => ut.Track).ThenInclude(t => t.Roadmap).ThenInclude(r => r.Milestones).FirstOrDefaultAsync(ut => ut.UserId == user.Id);
+            if (user == null) return Challenge();
+
+            var userTrack = await _context.UserTracks
+                .Include(ut => ut.Track)
+                .ThenInclude(t => t.Phases)
+                .ThenInclude(p => p.Tasks)
+                .FirstOrDefaultAsync(ut => ut.UserId == user.Id);
             
-            if (userTrack == null || userTrack.Track == null || userTrack.Track.Roadmap == null)
+            if (userTrack == null || userTrack.Track == null)
             {
-                return View(null);
+                return RedirectToAction("Index", "Assessment");
             }
 
-            var roadmap = userTrack.Track.Roadmap;
-            // We order milestones
-            roadmap.Milestones = roadmap.Milestones.OrderBy(m => m.Order).ToList();
+            var roadmap = await _context.Roadmaps
+                .Include(r => r.Milestones)
+                .ThenInclude(m => m.Tasks)
+                .FirstOrDefaultAsync(r => r.TrackId == userTrack.TrackId);
+
+            if (roadmap == null) return NotFound("Roadmap not found for this track.");
+
+            // Order phases
+            var phases = roadmap.Milestones.OrderBy(m => m.Order).ToList();
+            ViewBag.Phases = phases;
+            ViewBag.TrackName = userTrack.Track.Name;
+
+            // Get user submissions to show completion
+            var completedTaskIds = await _context.TaskSubmissions
+                .Where(s => s.UserId == user.Id && s.Status == SubmissionStatus.Pass)
+                .Select(s => s.TaskId)
+                .Distinct()
+                .ToListAsync();
             
-            // For tasks, we just pass all user tasks to match by Title in the view for simplistic override
-            var userTasks = await _context.Tasks.Where(t => t.UserId == user.Id).ToListAsync();
-            ViewBag.UserTasks = userTasks;
+            ViewBag.CompletedTaskIds = completedTaskIds;
 
             return View(roadmap);
-        }
-        
-        [HttpPost]
-        public async Task<IActionResult> ToggleTaskAjax(string title, int milestoneId)
-        {
-            var user = await _userManager.GetUserAsync(User);
-            var task = await _context.Tasks.FirstOrDefaultAsync(t => t.Title == title && t.UserId == user.Id && t.MilestoneId == milestoneId);
-            
-            if (task == null)
-            {
-                task = new TaskItem 
-                { 
-                    UserId = user.Id, 
-                    MilestoneId = milestoneId, 
-                    Title = title, 
-                    IsCompleted = true,
-                    Deadline = DateTime.Now.AddDays(7)
-                };
-                _context.Tasks.Add(task);
-            }
-            else
-            {
-                task.IsCompleted = !task.IsCompleted;
-            }
-
-            await _context.SaveChangesAsync();
-            return Json(new { success = true, isCompleted = task.IsCompleted });
         }
     }
 }

@@ -1,0 +1,80 @@
+@{
+    ViewData["Title"] = "Track Generator";
+}
+
+<div class="page-header">
+    <h1 class="page-title">AI Track Generator</h1>
+    <p class="page-subtitle">Generate complete learning tracks with roadmaps, phases, tasks, and projects — powered by AI.</p>
+</div>
+
+<div class="card-grid-2 fade-in-up">
+    <!-- Input -->
+    <div class="glass-panel">
+        <h3 style="margin-bottom: 20px;"><i class="fas fa-magic" style="color: var(--accent-indigo);"></i> Generate New Track</h3>
+        <div class="form-group">
+            <label class="form-label">Topic / Track Name</label>
+            <input type="text" id="topicInput" class="form-input" placeholder="e.g. Cloud Architecture, Mobile Development..." />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Target Level</label>
+            <select id="levelInput" class="form-select">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate" selected>Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+        </div>
+        <button class="btn-primary" style="width: 100%; justify-content: center;" onclick="generateTrack()">
+            <i class="fas fa-bolt"></i> Generate Track
+        </button>
+    </div>
+
+    <!-- Output -->
+    <div class="glass-panel">
+        <h3 style="margin-bottom: 20px;">Generation Status</h3>
+        <div id="genResult">
+            <div class="empty-state" style="padding: 40px;">
+                <i class="fas fa-wand-magic-sparkles"></i>
+                <p>Click generate to create a new track. The AI will build a full roadmap with phases, tasks, and projects.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+async function generateTrack() {
+    const topic = document.getElementById('topicInput').value.trim();
+    const level = document.getElementById('levelInput').value;
+    const result = document.getElementById('genResult');
+
+    if (!topic) { result.innerHTML = '<div class="alert-error">Topic is required.</div>'; return; }
+
+    result.innerHTML = `<div style="text-align: center; padding: 40px;">
+        <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--accent-cyan); margin-bottom: 16px;"></i>
+        <p style="color: var(--text-muted);">Generating track: "${topic}"...</p>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">This may take 15-30 seconds.</p>
+    </div>`;
+
+    try {
+        const res = await fetch('/Generator/Generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ topic: topic, targetLevel: level })
+        });
+        const data = await res.json();
+        if (data.success) {
+            result.innerHTML = `<div style="text-align: center; padding: 40px;">
+                <div class="stat-icon emerald" style="margin: 0 auto 16px; width: 56px; height: 56px;"><i class="fas fa-check" style="font-size: 1.3rem;"></i></div>
+                <h3 style="color: var(--accent-emerald);">Track Generated!</h3>
+                <p style="color: var(--text-muted); margin-bottom: 16px;">Slug: <code>${data.trackSlug}</code></p>
+                <a href="/Tasks?trackSlug=${data.trackSlug}" class="btn-primary"><i class="fas fa-arrow-right"></i> View Track</a>
+            </div>`;
+        } else {
+            result.innerHTML = `<div class="alert-error">${data.message}</div>`;
+        }
+    } catch(e) {
+        result.innerHTML = '<div class="alert-error">Network error. Could not reach AI service.</div>';
+    }
+}
+</script>
+}

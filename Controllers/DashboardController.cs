@@ -7,6 +7,7 @@ using DevTrackSystem.Data;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
+using System.Collections.Generic;
 
 namespace DevTrackSystem.Controllers
 {
@@ -29,7 +30,9 @@ namespace DevTrackSystem.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            var userTrack = await _context.UserTracks.Include(ut => ut.Track).FirstOrDefaultAsync(ut => ut.UserId == user.Id);
+            var userTrack = await _context.UserTracks
+                .Include(ut => ut.Track)
+                .FirstOrDefaultAsync(ut => ut.UserId == user.Id);
             
             if (userTrack == null)
             {
@@ -38,15 +41,25 @@ namespace DevTrackSystem.Controllers
 
             var progress = await _progressService.CalculateUserProgressAsync(user.Id);
             
-            // Get upcoming tasks
-            var upcomingTasks = await _context.Tasks
-                .Where(t => t.UserId == user.Id && !t.IsCompleted)
-                .OrderBy(t => t.Deadline)
+            // Get completed task IDs
+            var completedTaskIds = await _context.TaskSubmissions
+                .Where(s => s.UserId == user.Id && s.Status == SubmissionStatus.Pass)
+                .Select(s => s.TaskId)
+                .Distinct()
+                .ToListAsync();
+
+            // Get next 5 upcoming tasks from the track that aren't completed
+            var upcomingTasks = await _context.EngineeringTasks
+                .Include(t => t.Phase)
+                .Where(t => t.Phase.TrackId == userTrack.TrackId && !completedTaskIds.Contains(t.Id))
+                .OrderBy(t => t.Phase.Order)
+                .ThenBy(t => t.Id)
                 .Take(5)
                 .ToListAsync();
 
             ViewBag.ProgressPercentage = progress;
-            ViewBag.TrackName = userTrack.Track?.Name ?? "General";
+            ViewBag.TrackName = userTrack.Track?.Name ?? "General Engineering";
+            ViewBag.TrackSlug = userTrack.Track?.Slug;
             
             return View(upcomingTasks);
         }

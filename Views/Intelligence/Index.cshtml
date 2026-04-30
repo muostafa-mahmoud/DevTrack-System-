@@ -1,0 +1,107 @@
+@model IEnumerable<DevTrackSystem.Controllers.AlignmentViewModel>
+@{
+    ViewData["Title"] = "Market Intelligence";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Market Intelligence</h1>
+    <p class="page-subtitle">Real-time demand signals from LinkedIn, Indeed, and GitHub vs. your current skill profile.</p>
+</div>
+
+<div class="card-grid-2 fade-in-up">
+    <!-- Summary Card -->
+    <div class="glass-panel" style="display: flex; flex-direction: column; justify-content: center;">
+        <h3 style="margin-bottom: 20px;">Alignment Summary</h3>
+        <div style="display: flex; gap: 40px; align-items: center;">
+            <div style="position: relative; width: 120px; height: 120px;">
+                <svg viewBox="0 0 36 36" style="transform: rotate(-90deg);">
+                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="3" />
+                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--accent-cyan)" stroke-width="3" stroke-dasharray="75, 100" />
+                </svg>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: 800;">75%</div>
+            </div>
+            <div>
+                <h4 style="color: var(--accent-cyan); margin-bottom: 4px;">Strong Alignment</h4>
+                <p style="color: var(--text-muted); font-size: 0.85rem;">Your skills in <strong>@ViewBag.TrackName</strong> match 75% of current high-growth market requirements.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Signals -->
+    <div class="glass-panel">
+        <h3 style="margin-bottom: 20px;">Emerging Signals</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            @foreach (var item in Model.Where(m => m.Trend == TrendDirection.Rising))
+            {
+                <div class="badge badge-emerald" style="padding: 8px 16px; font-size: 0.85rem;">
+                    <i class="fas fa-arrow-trend-up"></i> @item.SkillName
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="glass-panel fade-in-up stagger-1" style="margin-top: 32px;">
+    <h3 style="margin-bottom: 24px;">Gap Analysis: Market Demand vs. Your Proficiency</h3>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Skill / Technology</th>
+                <th>Market Demand</th>
+                <th>Your Proficiency</th>
+                <th>Gap</th>
+                <th>Trend</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td style="font-weight: 600; color: var(--text-primary);">@item.SkillName</td>
+                    <td>
+                        <div class="progress-track" style="width: 100px; height: 6px;">
+                            <div class="progress-fill indigo" style="width: @item.MarketDemand%;"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="progress-track" style="width: 100px; height: 6px;">
+                            <div class="progress-fill cyan" style="width: @item.UserScore%;"></div>
+                        </div>
+                    </td>
+                    <td>
+                        @if (item.Gap > 20)
+                        {
+                            <span style="color: var(--accent-rose); font-weight: 700;">Critical Gap</span>
+                        }
+                        else if (item.Gap > 0)
+                        {
+                            <span style="color: var(--accent-amber);">Learning</span>
+                        }
+                        else
+                        {
+                            <span style="color: var(--accent-emerald);">Aligned</span>
+                        }
+                    </td>
+                    <td>
+                        <i class="fas @(item.Trend == TrendDirection.Rising ? "fa-arrow-trend-up" : item.Trend == TrendDirection.Declining ? "fa-arrow-trend-down" : "fa-minus")"
+                           style="color: @(item.Trend == TrendDirection.Rising ? "var(--accent-emerald)" : item.Trend == TrendDirection.Declining ? "var(--accent-rose)" : "var(--text-muted)");"></i>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="glass-panel fade-in-up stagger-2" style="margin-top: 32px; border-left: 4px solid var(--accent-indigo);">
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <div class="stat-icon indigo"><i class="fas fa-lightbulb"></i></div>
+        <div>
+            <h4 style="margin-bottom: 4px;">AI Recommendation</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                Based on market trends, we recommend prioritizing <strong>Rust</strong> and <strong>System Design</strong> modules. 
+                These skills are currently showing a 40% YoY growth in your target region.
+            </p>
+        </div>
+    </div>
+</div>

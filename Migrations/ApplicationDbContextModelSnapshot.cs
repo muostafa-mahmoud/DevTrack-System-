@@ -51,7 +51,6 @@ namespace DevTrackSystem.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NormalizedEmail")
@@ -94,7 +93,7 @@ namespace DevTrackSystem.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("DevTrackSystem.Models.Milestone", b =>
+            modelBuilder.Entity("DevTrackSystem.Models.Certification", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -102,50 +101,510 @@ namespace DevTrackSystem.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Order")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RoadmapId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
+                    b.Property<string>("CertificateId")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TrackId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrackId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Certifications");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.ChatMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Role")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SessionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("TokenCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId");
+
+                    b.ToTable("ChatMessages");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.ChatSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TaskId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TrackId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ChatSessions");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.CheatFlag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("Confidence")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("DetectedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Evidence")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("FlagType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FollowUpTaskId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsResolved")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresFollowUp")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SubmissionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubmissionId")
+                        .IsUnique();
+
+                    b.ToTable("CheatFlags");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.Company", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContactEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LogoUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Website")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RoadmapId");
-
-                    b.ToTable("Milestones");
+                    b.ToTable("Companies");
                 });
 
-            modelBuilder.Entity("DevTrackSystem.Models.Project", b =>
+            modelBuilder.Entity("DevTrackSystem.Models.DevProject", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClientChangelogJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ConstraintsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DifficultyTier")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FeaturesJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsSubmitted")
                         .HasColumnType("bit");
 
-                    b.Property<int>("RoadmapId")
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProblemStatement")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RoadmapId")
                         .HasColumnType("int");
 
                     b.Property<string>("SubmissionUrl")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TechStackJson")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Title")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TrackId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("RoadmapId");
 
-                    b.ToTable("Projects");
+                    b.HasIndex("TrackId");
+
+                    b.ToTable("DevProjects");
+
+                    b.HasDiscriminator<string>("Discriminator").HasValue("DevProject");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.EngineeringTask", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Constraints")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EstimatedMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ExpectedOutputDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Goal")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HiddenTests")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InputDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Language")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PhaseId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SkillNodeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tags")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PhaseId");
+
+                    b.HasIndex("SkillNodeId");
+
+                    b.ToTable("EngineeringTasks");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.JobApplication", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AppliedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("JobId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("MatchScore")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("JobApplications");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.JobPosting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRemote")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("MinReadinessScore")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("PostedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RequiredSkillsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SalaryRange")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TrackId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.ToTable("JobPostings");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.MarketSkillSignal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CapturedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double>("FrequencyScore")
+                        .HasColumnType("float");
+
+                    b.Property<string>("RawDataJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SkillName")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Source")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TrackSlug")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TrendDirection")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SkillName");
+
+                    b.ToTable("MarketSkillSignals");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.Portfolio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GeneratedReadme")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GithubAccessToken")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GithubUsername")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PublishedRepoUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
+
+                    b.ToTable("Portfolios");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.ProjectSubmission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsLate")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LiveUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProofUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RepoUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReviewFeedback")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ReviewStatus")
+                        .HasColumnType("int");
+
+                    b.Property<double>("Score")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ProjectSubmissions");
                 });
 
             modelBuilder.Entity("DevTrackSystem.Models.Roadmap", b =>
@@ -167,6 +626,50 @@ namespace DevTrackSystem.Migrations
                     b.ToTable("Roadmaps");
                 });
 
+            modelBuilder.Entity("DevTrackSystem.Models.SkillNode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DependsOnSkillIds")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DifficultyLevel")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PhaseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResourceLinks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TrackId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PhaseId");
+
+                    b.HasIndex("TrackId");
+
+                    b.ToTable("SkillNodes");
+                });
+
             modelBuilder.Entity("DevTrackSystem.Models.SoftSkill", b =>
                 {
                     b.Property<int>("Id")
@@ -176,7 +679,6 @@ namespace DevTrackSystem.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Title")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -193,15 +695,12 @@ namespace DevTrackSystem.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Answer")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Question")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -229,11 +728,9 @@ namespace DevTrackSystem.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -245,6 +742,65 @@ namespace DevTrackSystem.Migrations
                     b.ToTable("Tasks");
                 });
 
+            modelBuilder.Entity("DevTrackSystem.Models.TaskSubmission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AntiCheatFlagsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsFlagged")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Language")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("int");
+
+                    b.Property<double>("Score")
+                        .HasColumnType("float");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SubmittedCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TestResultsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TestsPassed")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TimeTakenMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalTests")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaskId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TaskSubmissions");
+                });
+
             modelBuilder.Entity("DevTrackSystem.Models.Track", b =>
                 {
                     b.Property<int>("Id")
@@ -254,16 +810,159 @@ namespace DevTrackSystem.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
+                    b.Property<int>("EstimatedWeeks")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IconClass")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OutcomeDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Overview")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Prerequisites")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Slug")
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasFilter("[Slug] IS NOT NULL");
+
                     b.ToTable("Tracks");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.TrackPhase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
+
+                    b.Property<int>("EstimatedWeeks")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Phase")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RoadmapId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TrackId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoadmapId");
+
+                    b.HasIndex("TrackId");
+
+                    b.ToTable("TrackPhases");
+
+                    b.HasDiscriminator<string>("Discriminator").HasValue("TrackPhase");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.UserActivityLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EntityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EntityType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserActivityLogs");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.UserSkillScore", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("ConfidenceScore")
+                        .HasColumnType("float");
+
+                    b.Property<double>("ConsistencyScore")
+                        .HasColumnType("float");
+
+                    b.Property<int>("DataPointCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SkillNodeId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("SkillScore")
+                        .HasColumnType("float");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SkillNodeId");
+
+                    b.HasIndex("UserId", "SkillNodeId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
+
+                    b.ToTable("UserSkillScores");
                 });
 
             modelBuilder.Entity("DevTrackSystem.Models.UserSoftSkill", b =>
@@ -281,7 +980,6 @@ namespace DevTrackSystem.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -453,26 +1151,162 @@ namespace DevTrackSystem.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("DevTrackSystem.Models.Project", b =>
+                {
+                    b.HasBaseType("DevTrackSystem.Models.DevProject");
+
+                    b.HasDiscriminator().HasValue("Project");
+                });
+
             modelBuilder.Entity("DevTrackSystem.Models.Milestone", b =>
                 {
-                    b.HasOne("DevTrackSystem.Models.Roadmap", "Roadmap")
-                        .WithMany("Milestones")
-                        .HasForeignKey("RoadmapId")
+                    b.HasBaseType("DevTrackSystem.Models.TrackPhase");
+
+                    b.HasDiscriminator().HasValue("Milestone");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.Certification", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.Track", "Track")
+                        .WithMany()
+                        .HasForeignKey("TrackId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Roadmap");
+                    b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Track");
+
+                    b.Navigation("User");
                 });
 
-            modelBuilder.Entity("DevTrackSystem.Models.Project", b =>
+            modelBuilder.Entity("DevTrackSystem.Models.ChatMessage", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.ChatSession", "Session")
+                        .WithMany("Messages")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Session");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.ChatSession", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.CheatFlag", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.TaskSubmission", "Submission")
+                        .WithOne("CheatFlag")
+                        .HasForeignKey("DevTrackSystem.Models.CheatFlag", "SubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Submission");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.DevProject", b =>
                 {
                     b.HasOne("DevTrackSystem.Models.Roadmap", "Roadmap")
                         .WithMany("Projects")
                         .HasForeignKey("RoadmapId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("DevTrackSystem.Models.Track", "Track")
+                        .WithMany("Projects")
+                        .HasForeignKey("TrackId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Roadmap");
+
+                    b.Navigation("Track");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.EngineeringTask", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.TrackPhase", "Phase")
+                        .WithMany("Tasks")
+                        .HasForeignKey("PhaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevTrackSystem.Models.SkillNode", "SkillNode")
+                        .WithMany("Tasks")
+                        .HasForeignKey("SkillNodeId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Phase");
+
+                    b.Navigation("SkillNode");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.JobApplication", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.JobPosting", "Job")
+                        .WithMany("Applications")
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Job");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.JobPosting", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.Company", "Company")
+                        .WithMany("JobPostings")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.Portfolio", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.ProjectSubmission", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.DevProject", "Project")
+                        .WithMany("Submissions")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Project");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("DevTrackSystem.Models.Roadmap", b =>
@@ -486,13 +1320,29 @@ namespace DevTrackSystem.Migrations
                     b.Navigation("Track");
                 });
 
+            modelBuilder.Entity("DevTrackSystem.Models.SkillNode", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.TrackPhase", "Phase")
+                        .WithMany("SkillNodes")
+                        .HasForeignKey("PhaseId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("DevTrackSystem.Models.Track", "Track")
+                        .WithMany("SkillNodes")
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Phase");
+
+                    b.Navigation("Track");
+                });
+
             modelBuilder.Entity("DevTrackSystem.Models.SurveyAnswer", b =>
                 {
                     b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
                         .WithMany("SurveyAnswers")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
                     b.Navigation("User");
                 });
@@ -500,18 +1350,80 @@ namespace DevTrackSystem.Migrations
             modelBuilder.Entity("DevTrackSystem.Models.TaskItem", b =>
                 {
                     b.HasOne("DevTrackSystem.Models.Milestone", "Milestone")
-                        .WithMany("Tasks")
+                        .WithMany()
                         .HasForeignKey("MilestoneId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("Milestone");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.TaskSubmission", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.EngineeringTask", "Task")
+                        .WithMany("Submissions")
+                        .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Task");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.TrackPhase", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.Roadmap", "Roadmap")
+                        .WithMany("Milestones")
+                        .HasForeignKey("RoadmapId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("DevTrackSystem.Models.Track", "Track")
+                        .WithMany("Phases")
+                        .HasForeignKey("TrackId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Milestone");
+                    b.Navigation("Roadmap");
+
+                    b.Navigation("Track");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.UserActivityLog", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.UserSkillScore", b =>
+                {
+                    b.HasOne("DevTrackSystem.Models.SkillNode", "SkillNode")
+                        .WithMany("UserScores")
+                        .HasForeignKey("SkillNodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("SkillNode");
 
                     b.Navigation("User");
                 });
@@ -526,9 +1438,7 @@ namespace DevTrackSystem.Migrations
 
                     b.HasOne("DevTrackSystem.Models.ApplicationUser", "User")
                         .WithMany("UserSoftSkills")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
                     b.Navigation("SoftSkill");
 
@@ -614,9 +1524,29 @@ namespace DevTrackSystem.Migrations
                     b.Navigation("UserTracks");
                 });
 
-            modelBuilder.Entity("DevTrackSystem.Models.Milestone", b =>
+            modelBuilder.Entity("DevTrackSystem.Models.ChatSession", b =>
                 {
-                    b.Navigation("Tasks");
+                    b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.Company", b =>
+                {
+                    b.Navigation("JobPostings");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.DevProject", b =>
+                {
+                    b.Navigation("Submissions");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.EngineeringTask", b =>
+                {
+                    b.Navigation("Submissions");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.JobPosting", b =>
+                {
+                    b.Navigation("Applications");
                 });
 
             modelBuilder.Entity("DevTrackSystem.Models.Roadmap", b =>
@@ -626,17 +1556,41 @@ namespace DevTrackSystem.Migrations
                     b.Navigation("Projects");
                 });
 
+            modelBuilder.Entity("DevTrackSystem.Models.SkillNode", b =>
+                {
+                    b.Navigation("Tasks");
+
+                    b.Navigation("UserScores");
+                });
+
             modelBuilder.Entity("DevTrackSystem.Models.SoftSkill", b =>
                 {
                     b.Navigation("UserSoftSkills");
                 });
 
+            modelBuilder.Entity("DevTrackSystem.Models.TaskSubmission", b =>
+                {
+                    b.Navigation("CheatFlag");
+                });
+
             modelBuilder.Entity("DevTrackSystem.Models.Track", b =>
                 {
-                    b.Navigation("Roadmap")
-                        .IsRequired();
+                    b.Navigation("Phases");
+
+                    b.Navigation("Projects");
+
+                    b.Navigation("Roadmap");
+
+                    b.Navigation("SkillNodes");
 
                     b.Navigation("UserTracks");
+                });
+
+            modelBuilder.Entity("DevTrackSystem.Models.TrackPhase", b =>
+                {
+                    b.Navigation("SkillNodes");
+
+                    b.Navigation("Tasks");
                 });
 #pragma warning restore 612, 618
         }
