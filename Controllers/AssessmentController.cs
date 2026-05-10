@@ -40,9 +40,13 @@ namespace DevTrackSystem.Controllers
             _trackGenerationService = trackGenerationService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(bool preview = false)
         {
             var user = await _userManager.GetUserAsync(User);
+            if (!preview && await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                return RedirectToAction("Index", "Admin");
+            }
             var isLocked = await _context.UserTracks.AnyAsync(ut => ut.UserId == user.Id);
             if (isLocked)
             {
@@ -116,7 +120,7 @@ namespace DevTrackSystem.Controllers
             
             foreach (var a in answers)
             {
-                if (a.Answer.Equals("yes", System.StringComparison.OrdinalIgnoreCase))
+                if ("yes".Equals(a.Answer, System.StringComparison.OrdinalIgnoreCase))
                 {
                     if (a.Question.Contains("Interests:")) 
                         survey.Interests.Add(a.Question.Split("Interests:")[1].Trim(' ', ')'));
@@ -145,15 +149,15 @@ namespace DevTrackSystem.Controllers
         {
             int score = 0;
             
-            bool isFrontend = answers.Any(a => a.Question.Contains("designing user interfaces") && a.Answer.ToLower() == "yes");
-            bool isBackend = answers.Any(a => a.Question.Contains("backend logic") && a.Answer.ToLower() == "yes");
-            bool isData = answers.Any(a => a.Question.Contains("analyzing large datasets") && a.Answer.ToLower() == "yes");
+            bool isFrontend = answers.Any(a => a.Question.Contains("designing user interfaces") && "yes".Equals(a.Answer, System.StringComparison.OrdinalIgnoreCase));
+            bool isBackend = answers.Any(a => a.Question.Contains("backend logic") && "yes".Equals(a.Answer, System.StringComparison.OrdinalIgnoreCase));
+            bool isData = answers.Any(a => a.Question.Contains("analyzing large datasets") && "yes".Equals(a.Answer, System.StringComparison.OrdinalIgnoreCase));
             
             if (trackName.Contains("Frontend") && isFrontend) score += 40;
             if (trackName.Contains("Backend") && isBackend) score += 40;
             if (trackName.Contains("Data") && isData) score += 40;
             
-            bool isSecurity = answers.Any(a => a.Question.Contains("systems security") && a.Answer.ToLower() == "yes");
+            bool isSecurity = answers.Any(a => a.Question.Contains("systems security") && "yes".Equals(a.Answer, System.StringComparison.OrdinalIgnoreCase));
             if (trackName.Contains("Security") && isSecurity) score += 40;
             
             score += new System.Random().Next(10, 50);

@@ -27,15 +27,26 @@ namespace DevTrackSystem.Controllers
             _userManager = userManager;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? trackId)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
             try
             {
-                var tasks = await _taskService.GetTasksForUser(user.Id);
-                return View(tasks);
+                if (trackId.HasValue && await _userManager.IsInRoleAsync(user, "Admin"))
+                {
+                    var tasks = await _context.EngineeringTasks
+                        .Include(t => t.Phase)
+                        .Where(t => t.TrackId == trackId || t.Phase.TrackId == trackId)
+                        .OrderBy(t => t.Phase.Order)
+                        .ThenBy(t => t.Difficulty)
+                        .ToListAsync();
+                    return View(tasks);
+                }
+
+                var userTasks = await _taskService.GetTasksForUser(user.Id);
+                return View(userTasks);
             }
             catch (Exception ex)
             {

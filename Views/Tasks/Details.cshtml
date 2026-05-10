@@ -27,18 +27,44 @@
             <h4 style="margin-bottom: 12px; color: var(--accent-cyan);">Goal</h4>
             <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">@Model.Goal</p>
         </div>
-        <div class="glass-panel fade-in-up stagger-1">
-            <h4 style="margin-bottom: 12px; color: var(--accent-indigo);">Input</h4>
-            <p style="color: var(--text-secondary); font-size: 0.9rem;">@Model.InputDescription</p>
-        </div>
-        <div class="glass-panel fade-in-up stagger-2">
-            <h4 style="margin-bottom: 12px; color: var(--accent-emerald);">Expected Output</h4>
-            <p style="color: var(--text-secondary); font-size: 0.9rem;">@Model.ExpectedOutputDescription</p>
-        </div>
+        @if (!string.IsNullOrEmpty(Model.InputDescription))
+        {
+            <div class="glass-panel fade-in-up stagger-1">
+                <h4 style="margin-bottom: 12px; color: var(--accent-indigo);">Input</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">@Model.InputDescription</p>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.ExpectedOutputDescription))
+        {
+            <div class="glass-panel fade-in-up stagger-2">
+                <h4 style="margin-bottom: 12px; color: var(--accent-emerald);">Expected Output</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">@Model.ExpectedOutputDescription</p>
+            </div>
+        }
         <div class="glass-panel fade-in-up stagger-3">
             <h4 style="margin-bottom: 12px; color: var(--accent-amber);">Constraints</h4>
             <p style="color: var(--text-secondary); font-size: 0.9rem; font-family: 'JetBrains Mono', monospace; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 6px; white-space: pre-wrap;">@Model.Constraints</p>
         </div>
+
+        @if (!string.IsNullOrEmpty(Model.Hints))
+        {
+            <div class="glass-panel fade-in-up stagger-4" style="border-left: 4px solid var(--accent-cyan);">
+                <h4 style="margin-bottom: 12px; color: var(--accent-cyan);"><i class="fas fa-lightbulb"></i> Hints</h4>
+                <div id="hintsContainer">
+                    <button class="btn-outline btn-sm" onclick="showNextHint()" id="hintBtn">Show Hint</button>
+                    <div id="hintList" style="margin-top: 12px; font-size: 0.85rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 8px;"></div>
+                </div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ReferenceSolution))
+        {
+            <div class="glass-panel fade-in-up stagger-5" style="border-left: 4px solid var(--accent-indigo);">
+                <h4 style="margin-bottom: 12px; color: var(--accent-indigo);"><i class="fas fa-check-double"></i> Solution</h4>
+                <button class="btn-outline btn-sm" onclick="toggleSolution()" id="solutionBtn">View Reference Solution</button>
+                <div id="solutionCode" style="display: none; margin-top: 12px; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; white-space: pre-wrap; color: var(--text-primary); border: 1px solid var(--glass-border);">@Model.ReferenceSolution</div>
+            </div>
+        }
     </div>
 
     <!-- Right: Monaco Editor -->
@@ -137,6 +163,38 @@
             }
         } catch(e) {
             result.innerHTML = '<div class="alert-error">Network error</div>';
+        }
+    }
+
+    const hints = @Html.Raw(Model.Hints ?? "[]");
+    let currentHintIndex = 0;
+
+    function showNextHint() {
+        if (currentHintIndex < hints.length) {
+            const list = document.getElementById('hintList');
+            const hintDiv = document.createElement('div');
+            hintDiv.className = 'glass-panel';
+            hintDiv.style.padding = '8px 12px';
+            hintDiv.style.fontSize = '0.8rem';
+            hintDiv.style.background = 'rgba(255,255,255,0.02)';
+            hintDiv.innerHTML = `<i class="fas fa-lightbulb" style="color: var(--accent-cyan); margin-right: 8px;"></i> ${hints[currentHintIndex]}`;
+            list.appendChild(hintDiv);
+            currentHintIndex++;
+            if (currentHintIndex >= hints.length) {
+                document.getElementById('hintBtn').style.display = 'none';
+            }
+        }
+    }
+
+    function toggleSolution() {
+        const codeDiv = document.getElementById('solutionCode');
+        const btn = document.getElementById('solutionBtn');
+        if (codeDiv.style.display === 'none') {
+            codeDiv.style.display = 'block';
+            btn.innerHTML = 'Hide Reference Solution';
+        } else {
+            codeDiv.style.display = 'none';
+            btn.innerHTML = 'View Reference Solution';
         }
     }
 </script>

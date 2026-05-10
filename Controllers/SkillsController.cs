@@ -22,10 +22,30 @@ namespace DevTrackSystem.Controllers
             _userManager = userManager;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? trackId)
         {
             var user = await _userManager.GetUserAsync(User);
             
+            if (trackId.HasValue && await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                var skillNodes = await _context.SkillNodes
+                    .Where(s => s.TrackId == trackId.Value)
+                    .ToListAsync();
+
+                var dummyScores = skillNodes.Select(s => new UserSkillScore
+                {
+                    SkillNode = s,
+                    SkillNodeId = s.Id,
+                    UserId = user.Id,
+                    SkillScore = 0,
+                    ConfidenceScore = 0,
+                    ConsistencyScore = 0
+                }).ToList();
+
+                ViewBag.ReadinessScore = 0.0;
+                return View(dummyScores);
+            }
+
             var skillScores = await _context.UserSkillScores
                 .Include(s => s.SkillNode)
                 .Where(s => s.UserId == user.Id)

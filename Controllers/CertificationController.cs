@@ -24,11 +24,30 @@ namespace DevTrackSystem.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? trackId)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
             
+            if (trackId.HasValue && await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                var track = await _context.Tracks.FindAsync(trackId.Value);
+                if (track == null) return NotFound();
+
+                ViewBag.CanCertify = true;
+                ViewBag.Cert = new Certification
+                {
+                    CertificateId = "DEVTRACK-ADMIN-PREVIEW",
+                    IssuedAt = System.DateTime.UtcNow,
+                    UserId = user.Id,
+                    User = user,
+                    TrackId = track.Id,
+                    Track = track
+                };
+                ViewBag.TrackName = track.Name;
+                return View(user);
+            }
+
             // Get user's active track
             var userTrack = await _context.UserTracks.FirstOrDefaultAsync(ut => ut.UserId == user.Id);
             if (userTrack == null)
@@ -37,11 +56,11 @@ namespace DevTrackSystem.Controllers
                 return View(user);
             }
 
-            int trackId = userTrack.TrackId;
+            int targetTrackId = userTrack.TrackId;
             
             var existingCert = await _context.Certifications
                 .Include(c => c.Track)
-                .FirstOrDefaultAsync(c => c.UserId == user.Id && c.TrackId == trackId);
+                .FirstOrDefaultAsync(c => c.UserId == user.Id && c.TrackId == targetTrackId);
 
             if (existingCert != null)
             {
@@ -50,23 +69,23 @@ namespace DevTrackSystem.Controllers
                 return View(user);
             }
 
-            var isEligible = await _certService.IsEligibleForCertificateAsync(user.Id, trackId);
+            var isEligible = await _certService.IsEligibleForCertificateAsync(user.Id, targetTrackId);
             
             if (!isEligible)
             {
                 ViewBag.CanCertify = false;
                 // Calculate progress
-                var totalTasks = await _context.EngineeringTasks.CountAsync(t => t.Phase.TrackId == trackId);
-                var completed = await _context.TaskSubmissions.Where(s => s.UserId == user.Id && s.Status == SubmissionStatus.Pass && s.Task.Phase.TrackId == trackId).Select(s => s.TaskId).Distinct().CountAsync();
+                var totalTasks = await _context.EngineeringTasks.CountAsync(t => t.Phase.TrackId == targetTrackId);
+                var completed = await _context.TaskSubmissions.Where(s => s.UserId == user.Id && s.Status == SubmissionStatus.Pass && s.Task.Phase.TrackId == targetTrackId).Select(s => s.TaskId).Distinct().CountAsync();
                 ViewBag.Progress = totalTasks == 0 ? 0 : (completed * 100.0) / totalTasks;
-                ViewBag.TrackName = (await _context.Tracks.FindAsync(trackId))?.Name;
+                ViewBag.TrackName = (await _context.Tracks.FindAsync(targetTrackId))?.Name;
                 
                 return View(user);
             }
 
             ViewBag.CanCertify = true;
             ViewBag.Cert = null;
-            ViewBag.TrackName = (await _context.Tracks.FindAsync(trackId))?.Name;
+            ViewBag.TrackName = (await _context.Tracks.FindAsync(targetTrackId))?.Name;
             return View(user);
         }
 

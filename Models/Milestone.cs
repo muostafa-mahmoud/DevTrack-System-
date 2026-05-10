@@ -31,10 +31,4 @@ namespace DevTrackSystem.Models
         public virtual ICollection<SkillNode> SkillNodes { get; set; } = new List<SkillNode>();
         public virtual ICollection<EngineeringTask> Tasks { get; set; } = new List<EngineeringTask>();
     }
-
-    /// <summary>
-    /// Legacy alias kept so existing Roadmap navigation still compiles.
-    /// Maps to the same TrackPhase entity in the DB.
-    /// </summary>
-    public class Milestone : TrackPhase { }
 }

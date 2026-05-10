@@ -30,6 +30,11 @@ namespace DevTrackSystem.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
+            if (await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                return RedirectToAction("Index", "Admin");
+            }
+
             var userTrack = await _context.UserTracks
                 .Include(ut => ut.Track)
                 .FirstOrDefaultAsync(ut => ut.UserId == user.Id);

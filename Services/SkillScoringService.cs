@@ -73,18 +73,8 @@ namespace DevTrackSystem.Services
 
         private async Task HandleRepeatedFailureAsync(string userId, int skillNodeId)
         {
-            // Logic: Inject Micro-Tasks or Lock Roadmap
-            // For now, we log the event which triggers the system to block progress
-            var activity = new UserActivityLog
-            {
-                UserId = userId,
-                Action = "REPEATED_FAILURE",
-                EntityType = "SkillNode",
-                EntityId = skillNodeId,
-                MetadataJson = "{\"action\": \"BLOCK_PROGRESS\", \"reason\": \"3+ failures on related tasks\"}"
-            };
-            _context.UserActivityLogs.Add(activity);
-            await _context.SaveChangesAsync();
+            // Logic: Inject Micro-Tasks or Lock Roadmap (Logging disabled as UserActivityLog is removed)
+            await Task.CompletedTask;
         }
     }
 }

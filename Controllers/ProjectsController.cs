@@ -22,24 +22,34 @@ namespace DevTrackSystem.Controllers
             _userManager = userManager;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? trackId)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            var userTrack = await _context.UserTracks
-                .Include(ut => ut.Track)
-                .FirstOrDefaultAsync(ut => ut.UserId == user.Id);
-            
-            if (userTrack == null)
+            int targetTrackId = 0;
+
+            if (trackId.HasValue && await _userManager.IsInRoleAsync(user, "Admin"))
             {
-                return RedirectToAction("Index", "Assessment");
+                targetTrackId = trackId.Value;
+            }
+            else
+            {
+                var userTrack = await _context.UserTracks
+                    .Include(ut => ut.Track)
+                    .FirstOrDefaultAsync(ut => ut.UserId == user.Id);
+                
+                if (userTrack == null)
+                {
+                    return RedirectToAction("Index", "Assessment");
+                }
+                targetTrackId = userTrack.TrackId;
             }
 
             // Get all projects for the track
-            var projects = await _context.Projects
+            var projects = await _context.DevProjects
                 .Include(p => p.Submissions.Where(s => s.UserId == user.Id))
-                .Where(p => p.TrackId == userTrack.TrackId)
+                .Where(p => p.TrackId == targetTrackId)
                 .OrderBy(p => p.Order)
                 .ToListAsync();
 
@@ -52,7 +62,7 @@ namespace DevTrackSystem.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            var project = await _context.Projects.FindAsync(projectId);
+            var project = await _context.DevProjects.FindAsync(projectId);
             if (project == null) return NotFound();
 
             bool isLate = DateTime.UtcNow > project.CreatedAt.AddDays(project.DurationDays);

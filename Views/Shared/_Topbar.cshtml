@@ -3,41 +3,45 @@
         <div class="topbar-breadcrumb">
             DevTrack / <span>@ViewData["Title"]</span>
         </div>
-        <div class="search-container" style="margin-left: 24px;">
-            <i class="fas fa-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.8rem;"></i>
-            <input type="text" class="form-input" style="padding-left: 36px; height: 32px; width: 250px; font-size: 0.8rem; background: rgba(255,255,255,0.03);" placeholder="Search tasks, docs..." />
-        </div>
+        @if (User.Identity.IsAuthenticated)
+        {
+            <div class="search-container" style="margin-left: 24px;">
+                <i class="fas fa-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.8rem;"></i>
+                <input type="text" class="form-input" style="padding-left: 36px; height: 32px; width: 250px; font-size: 0.8rem; background: rgba(255,255,255,0.03);" placeholder="Search tasks, docs..." />
+            </div>
+        }
     </div>
     <div class="topbar-right">
         <button class="btn-outline btn-sm" onclick="toggleTheme()" title="Toggle Light/Dark Mode" style="border: none; color: var(--text-muted); cursor: pointer;">
             <i class="fas fa-sun" id="themeIcon"></i>
         </button>
-        <div style="position: relative;">
-            <button class="btn-outline btn-sm" style="border: none; color: var(--text-muted); cursor: pointer;" title="Notifications" onclick="toggleNotifications()">
-                <i class="fas fa-bell"></i>
-                <span class="notification-dot"></span>
-            </button>
-            <div id="notificationDropdown" class="glass-panel notification-dropdown">
-                <div class="notif-header">Notifications</div>
-                <div class="notif-item">
-                    <div class="notif-icon cyan"><i class="fas fa-bolt"></i></div>
-                    <div class="notif-content">
-                        <div class="notif-title">New Track Available</div>
-                        <div class="notif-time">2 hours ago</div>
-                    </div>
-                </div>
-                <div class="notif-item">
-                    <div class="notif-icon emerald"><i class="fas fa-check"></i></div>
-                    <div class="notif-content">
-                        <div class="notif-title">Task Evaluated: Pass</div>
-                        <div class="notif-time">5 hours ago</div>
-                    </div>
-                </div>
-                <div class="notif-footer"><a href="#">View All</a></div>
-            </div>
-        </div>
         @if (User.Identity.IsAuthenticated)
         {
+            <div style="position: relative;">
+                <button class="btn-outline btn-sm" style="border: none; color: var(--text-muted); cursor: pointer;" title="Notifications" onclick="toggleNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-dot"></span>
+                </button>
+                <div id="notificationDropdown" class="glass-panel notification-dropdown">
+                    <div class="notif-header">Notifications</div>
+                    <div class="notif-item">
+                        <div class="notif-icon cyan"><i class="fas fa-bolt"></i></div>
+                        <div class="notif-content">
+                            <div class="notif-title">New Track Available</div>
+                            <div class="notif-time">2 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="notif-item">
+                        <div class="notif-icon emerald"><i class="fas fa-check"></i></div>
+                        <div class="notif-content">
+                            <div class="notif-title">Task Evaluated: Pass</div>
+                            <div class="notif-time">5 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="notif-footer"><a href="#">View All</a></div>
+                </div>
+            </div>
+            
             <div style="display: flex; align-items: center; gap: 10px;">
                 <div class="topbar-avatar">
                     @(User.Identity.Name?.Substring(0, 1).ToUpper() ?? "U")

@@ -1,0 +1,42 @@
+@model Track
+@{
+    ViewData["Title"] = "Edit Track";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Edit Engineering Track</h1>
+    <p class="page-subtitle">Define a new specialization path for students.</p>
+</div>
+
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="glass-panel fade-in-up">
+        <form method="post" asp-action="EditTrack">
+            <input type="hidden" asp-for="Id" />
+            <div class="form-group">
+                <label class="form-label">Track Name</label>
+                <input asp-for="Name" class="form-input" placeholder="e.g. Distributed Systems Engineering" required />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea asp-for="Description" class="form-textarea" style="min-height: 120px;" placeholder="What will students master in this track?" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Base Difficulty</label>
+                <select class="form-select">
+                    <option>Beginner</option>
+                    <option selected>Intermediate</option>
+                    <option>Advanced</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn-primary" style="flex: 2; justify-content: center;">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <a href="/Admin/Tracks" class="btn-outline" style="flex: 1; justify-content: center;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

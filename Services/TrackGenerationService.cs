@@ -126,11 +126,14 @@ JSON SCHEMA:
             // Save to DB
             var track = new Track
             {
-                Name = result.Track.Name,
-                Slug = result.Track.Slug,
-                Overview = result.Track.Overview,
+                Name = result.Track.Name ?? "Generated Track",
+                Slug = result.Track.Slug ?? "generated-track",
+                Overview = result.Track.Overview ?? "AI generated overview",
                 Description = $"AI Generated track for {topic}",
-                EstimatedWeeks = result.Track.Phases.Count * 4
+                EstimatedWeeks = result.Track.Phases?.Count * 4 ?? 12,
+                Prerequisites = "[]",
+                OutcomeDescription = "Mastery of " + topic,
+                IconClass = "fas fa-bolt"
             };
             _context.Tracks.Add(track);
             await _context.SaveChangesAsync();

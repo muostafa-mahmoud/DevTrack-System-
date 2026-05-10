@@ -28,6 +28,19 @@ namespace DevTrackSystem.Controllers
         public async Task<IActionResult> Index()
         {
             var user = await _userManager.GetUserAsync(User);
+            
+            if (await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                var allJobs = await _context.JobPostings
+                    .Include(j => j.Company)
+                    .OrderByDescending(j => j.PostedAt)
+                    .Take(20)
+                    .ToListAsync();
+                
+                ViewBag.Applications = new System.Collections.Generic.List<int>();
+                return View(allJobs);
+            }
+
             var recommendedJobs = await _matchingService.GetRecommendedJobsAsync(user.Id);
             
             // Get all applications for current user

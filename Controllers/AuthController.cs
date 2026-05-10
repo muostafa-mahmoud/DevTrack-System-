@@ -27,6 +27,11 @@ namespace DevTrackSystem.Controllers
                 var result = await _signInManager.PasswordSignInAsync(email, password, false, false);
                 if (result.Succeeded)
                 {
+                    var user = await _userManager.FindByEmailAsync(email);
+                    if (await _userManager.IsInRoleAsync(user, "Admin"))
+                    {
+                        return RedirectToAction("Index", "Admin");
+                    }
                     return RedirectToAction("Index", "Dashboard"); 
                 }
                 ModelState.AddModelError(string.Empty, "Invalid login attempt.");

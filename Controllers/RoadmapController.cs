@@ -23,33 +23,46 @@ namespace DevTrackSystem.Controllers
             _userManager = userManager;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? trackId)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            var userTrack = await _context.UserTracks
-                .Include(ut => ut.Track)
-                .ThenInclude(t => t.Phases)
-                .ThenInclude(p => p.Tasks)
-                .FirstOrDefaultAsync(ut => ut.UserId == user.Id);
-            
-            if (userTrack == null || userTrack.Track == null)
+            int targetTrackId = 0;
+            string trackName = "";
+
+            if (trackId.HasValue && await _userManager.IsInRoleAsync(user, "Admin"))
             {
-                return RedirectToAction("Index", "Assessment");
+                targetTrackId = trackId.Value;
+                var t = await _context.Tracks.FindAsync(targetTrackId);
+                if (t == null) return NotFound("Track not found.");
+                trackName = t.Name;
+            }
+            else
+            {
+                var userTrack = await _context.UserTracks
+                    .Include(ut => ut.Track)
+                    .FirstOrDefaultAsync(ut => ut.UserId == user.Id);
+                
+                if (userTrack == null || userTrack.Track == null)
+                {
+                    return RedirectToAction("Index", "Assessment");
+                }
+                targetTrackId = userTrack.TrackId;
+                trackName = userTrack.Track.Name;
             }
 
             var roadmap = await _context.Roadmaps
-                .Include(r => r.Milestones)
+                .Include(r => r.Phases)
                 .ThenInclude(m => m.Tasks)
-                .FirstOrDefaultAsync(r => r.TrackId == userTrack.TrackId);
+                .FirstOrDefaultAsync(r => r.TrackId == targetTrackId);
 
             if (roadmap == null) return NotFound("Roadmap not found for this track.");
 
             // Order phases
-            var phases = roadmap.Milestones.OrderBy(m => m.Order).ToList();
+            var phases = roadmap.Phases.OrderBy(m => m.Order).ToList();
             ViewBag.Phases = phases;
-            ViewBag.TrackName = userTrack.Track.Name;
+            ViewBag.TrackName = trackName + (trackId.HasValue ? " (Preview)" : "");
 
             // Get user submissions to show completion
             var completedTaskIds = await _context.TaskSubmissions

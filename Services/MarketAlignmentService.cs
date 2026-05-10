@@ -23,15 +23,21 @@ namespace DevTrackSystem.Services
         public Task StartAsync(CancellationToken cancellationToken)
         {
             // Run every 24 hours (simulated as 10 minutes for demo)
-            _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromMinutes(10));
+            // Delayed start by 10 seconds to ensure main app initialization completes
+            _timer = new Timer(DoWork, null, TimeSpan.FromSeconds(10), TimeSpan.FromMinutes(10));
             return Task.CompletedTask;
         }
 
         private void DoWork(object state)
         {
-            using (var scope = _serviceProvider.CreateScope())
+            try 
             {
-                var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                using (var scope = _serviceProvider.CreateScope())
+                {
+                    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                    
+                    // Check if database is accessible before proceeding
+                    if (!context.Database.CanConnect()) return;
                 
                 // 1. Simulate Fetching Data from LinkedIn/Indeed
                 var signals = new List<MarketSkillSignal>
@@ -67,6 +73,11 @@ namespace DevTrackSystem.Services
                 }
 
                 context.SaveChanges();
+                }
+            }
+            catch (Exception)
+            {
+                // Silently fail in background to avoid crashing the app
             }
         }
 

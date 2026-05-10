@@ -1,9 +1,11 @@
 @model ApplicationUser
+@using DevTrackSystem.Services
 @{
     ViewData["Title"] = "Portfolio";
     bool isAdmin = ViewBag.IsAdmin ?? false;
     var topSkills = ViewBag.TopSkills as List<UserSkillScore> ?? new List<UserSkillScore>();
-    var heatmapData = ViewBag.HeatmapData;
+    var phaseProgress = ViewBag.PhaseProgress as List<PhaseProgress> ?? new List<PhaseProgress>();
+    var recentActivity = ViewBag.RecentActivity as List<TaskSubmission> ?? new List<TaskSubmission>();
 }
 
 <div class="profile-header fade-in-up">
@@ -23,7 +25,11 @@
             </p>
         </div>
         <div style="text-align: right;">
-            <a href="/Auth/Logout" class="btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display: inline;">
+                <button type="submit" class="btn-outline btn-sm" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-primary); cursor: pointer; padding: 8px 16px; border-radius: var(--radius-md); font-family: inherit; font-size: 0.875rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </form>
         </div>
     </div>
 </div>
@@ -49,10 +55,38 @@
     }
 </div>
 
-<!-- Engineering Activity (Heatmap) -->
-<div class="glass-panel fade-in-up stagger-2" style="margin-top: 32px;">
-    <h3 style="margin-bottom: 24px;"><i class="fas fa-fire" style="color: var(--accent-rose);"></i> Engineering Activity</h3>
-    <div id="activityHeatmap" style="min-height: 200px;"></div>
+<!-- Track Mastery Breakdown (Replacing Heatmap) -->
+<div class="card-grid-2 fade-in-up stagger-2" style="margin-top: 32px;">
+    <div class="glass-panel">
+        <h3 style="margin-bottom: 24px;"><i class="fas fa-trophy" style="color: var(--accent-cyan);"></i> Track Mastery</h3>
+        <div id="masteryChart" style="min-height: 250px;"></div>
+    </div>
+
+    <div class="glass-panel">
+        <h3 style="margin-bottom: 24px;"><i class="fas fa-history" style="color: var(--accent-indigo);"></i> Recent Activity</h3>
+        @if (recentActivity.Any())
+        {
+            <div class="activity-timeline">
+                @foreach (var activity in recentActivity)
+                {
+                    <div class="activity-item">
+                        <div class="activity-status @activity.Status.ToString().ToLower()"></div>
+                        <div class="activity-content">
+                            <div class="activity-title">@activity.Task?.Title</div>
+                            <div class="activity-meta">@activity.SubmittedAt.ToString("MMM dd, yyyy") • @activity.Status</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-ghost"></i>
+                <p>No recent activity recorded.</p>
+            </div>
+        }
+    </div>
 </div>
 
 <div class="card-grid-2 fade-in-up stagger-3" style="margin-top: 32px;">
@@ -137,6 +171,39 @@
         border-radius: 50%;
     }
 
+    .activity-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .activity-status {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .activity-status.pass { background: var(--accent-emerald); box-shadow: 0 0 10px var(--accent-emerald); }
+    .activity-status.fail { background: var(--accent-rose); }
+    .activity-status.pending { background: var(--accent-amber); }
+
+    .activity-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .activity-meta {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
     .achievement-box {
         background: rgba(255,255,255,0.03);
         border: 1px solid var(--glass-border);
@@ -184,61 +251,50 @@
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Generate mock data for the last 30 days
-        const rawData = @Html.Raw(Json.Serialize(heatmapData));
-        const data = [];
-        const now = new Date();
+        const phaseData = @Html.Raw(Json.Serialize(phaseProgress));
         
-        for (let i = 29; i >= 0; i--) {
-            const d = new Date();
-            d.setDate(now.getDate() - i);
-            const dateStr = d.toISOString().split('T')[0];
-            const entry = rawData.find(r => r.date.split('T')[0] === dateStr);
-            data.push({
-                x: dateStr,
-                y: entry ? entry.count : (Math.random() > 0.7 ? Math.floor(Math.random() * 3) + 1 : 0)
-            });
-        }
-
         const options = {
             series: [{
-                name: 'Submissions',
-                data: data
+                name: 'Completion %',
+                data: phaseData.map(p => Math.round(p.percentage))
             }],
             chart: {
-                height: 150,
-                type: 'heatmap',
+                type: 'bar',
+                height: 250,
                 toolbar: { show: false },
                 background: 'transparent',
                 foreColor: 'rgba(255,255,255,0.5)'
             },
-            dataLabels: { enabled: false },
-            colors: ["#06b6d4"],
-            xaxis: {
-                type: 'datetime',
-                labels: { style: { fontSize: '10px' } }
-            },
-            grid: { padding: { left: 0, right: 0 } },
-            stroke: { width: 4, colors: ['#020617'] },
             plotOptions: {
-                heatmap: {
-                    radius: 2,
-                    enableShades: true,
-                    shadeIntensity: 0.5,
-                    colorScale: {
-                        ranges: [{
-                            from: 0, to: 0, color: 'rgba(255,255,255,0.05)', name: 'None'
-                        }, {
-                            from: 1, to: 2, color: 'rgba(6, 182, 212, 0.4)', name: 'Low'
-                        }, {
-                            from: 3, to: 10, color: 'rgba(6, 182, 212, 0.9)', name: 'High'
-                        }]
-                    }
+                bar: {
+                    borderRadius: 8,
+                    horizontal: true,
+                    barHeight: '60%',
+                    distributed: true
                 }
-            }
+            },
+            colors: ['#06b6d4', '#6366f1', '#10b981', '#f43f5e'],
+            dataLabels: {
+                enabled: true,
+                formatter: function (val) {
+                    return val + "%";
+                },
+                style: { fontSize: '10px' }
+            },
+            xaxis: {
+                categories: phaseData.map(p => p.title),
+                max: 100,
+                labels: { show: false }
+            },
+            grid: {
+                borderColor: 'rgba(255,255,255,0.05)',
+                xaxis: { lines: { show: false } }
+            },
+            legend: { show: false },
+            tooltip: { theme: 'dark' }
         };
 
-        new ApexCharts(document.querySelector("#activityHeatmap"), options).render();
+        new ApexCharts(document.querySelector("#masteryChart"), options).render();
     });
 </script>
 }

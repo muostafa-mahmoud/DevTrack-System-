@@ -9,9 +9,36 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// Register Database Context
+// Register Database Context with MySQL as primary and SQLite as fallback
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+bool isMySqlAvailable = false;
+
+if (!string.IsNullOrEmpty(connectionString))
+{
+    try 
+    {
+        // Quick check for MySQL availability
+        using (var connection = new MySql.Data.MySqlClient.MySqlConnection(connectionString))
+        {
+            connection.Open();
+            isMySqlAvailable = true;
+        }
+    }
+    catch { /* MySQL not available or access denied */ }
+}
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    if (isMySqlAvailable)
+    {
+        options.UseMySQL(connectionString);
+    }
+    else
+    {
+        // Fallback to SQLite so the user can test the app immediately
+        options.UseSqlite("Data Source=devtrack.db");
+    }
+});
 
 // FIX: Use AddIdentity instead of AddDefaultIdentity to work with your custom AuthController
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options => {
@@ -36,7 +63,6 @@ builder.Services.AddScoped<IAIChatService, AIChatService>();
 builder.Services.AddScoped<ISkillScoringService, SkillScoringService>();
 builder.Services.AddScoped<ITaskEvaluationService, TaskEvaluationService>();
 builder.Services.AddScoped<IJobMatchingService, JobMatchingService>();
-builder.Services.AddScoped<IPortfolioService, PortfolioService>();
 builder.Services.AddScoped<ITrackGenerationService, TrackGenerationService>();
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<ICertificationService, CertificationService>();

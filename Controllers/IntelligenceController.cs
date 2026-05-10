@@ -59,6 +59,14 @@ namespace DevTrackSystem.Controllers
                 });
             }
 
+            double overallAlignment = 100;
+            if (alignmentItems.Any())
+            {
+                double averageGap = alignmentItems.Average(a => a.Gap > 0 ? a.Gap : 0);
+                overallAlignment = Math.Max(0, 100 - averageGap);
+            }
+
+            ViewBag.OverallAlignment = Math.Round(overallAlignment);
             ViewBag.TrackName = userTrack?.Track?.Name ?? "General Path";
             return View(alignmentItems);
         }

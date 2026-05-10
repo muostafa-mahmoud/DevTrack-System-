@@ -35,7 +35,7 @@ namespace DevTrackSystem.Controllers
 
             bool isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
             ViewBag.IsAdmin = isAdmin;
-            ViewBag.JoinDate = "April 2026";
+            ViewBag.JoinDate = user.Email == "admin@devtrack.com" ? "January 2026" : "April 2026";
 
             if (!isAdmin)
             {
@@ -46,7 +46,9 @@ namespace DevTrackSystem.Controllers
                 ViewBag.TrackName = userTrack?.Track?.Name ?? "General Path";
 
                 var submissions = await _context.TaskSubmissions
+                    .Include(s => s.Task)
                     .Where(s => s.UserId == user.Id)
+                    .OrderByDescending(s => s.SubmittedAt)
                     .ToListAsync();
 
                 ViewBag.CompletedTasks = submissions.Count(s => s.Status == SubmissionStatus.Pass);
@@ -68,13 +70,11 @@ namespace DevTrackSystem.Controllers
                     .Take(4)
                     .ToListAsync();
 
-                // Heatmap Data (last 30 days)
-                var heatmap = submissions
-                    .GroupBy(s => s.SubmittedAt.Date)
-                    .Select(g => new { Date = g.Key, Count = g.Count() })
-                    .ToList();
-                
-                ViewBag.HeatmapData = heatmap;
+                // New: Phase-wise progress for the Track Mastery Breakdown
+                ViewBag.PhaseProgress = await _progressService.GetPhaseProgressAsync(user.Id);
+
+                // Recent Activity (last 5 submissions)
+                ViewBag.RecentActivity = submissions.Take(5).ToList();
             }
 
             return View(user);

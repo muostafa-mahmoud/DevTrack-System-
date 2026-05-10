@@ -28,6 +28,8 @@ namespace DevTrackSystem.Models
         public string InputDescription { get; set; }          // What the developer receives
         public string ExpectedOutputDescription { get; set; } // Acceptance criteria
         public string Constraints { get; set; }               // JSON array of strings
+        public string Hints { get; set; }                     // JSON array of hints
+        public string ReferenceSolution { get; set; }         // Code solution
         public string HiddenTests { get; set; }               // JSON array of test definitions
         public string Tags { get; set; }                      // JSON array e.g. ["async", "performance"]
         public string Language { get; set; }                  // e.g. "JavaScript", "C#", "Python"

@@ -180,6 +180,9 @@ body {
     flex-direction: column;
     min-height: 100vh;
 }
+.app-shell.no-sidebar .main-content {
+    margin-left: 0;
+}
 
 /* ── TOPBAR ─────────────────────────────────────────────────────────────── */
 .topbar {
@@ -705,6 +708,43 @@ body.light-mode .badge {
 body.light-mode .search-container input {
     background: rgba(0, 0, 0, 0.02) !important;
     border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.light-mode .chat-header {
+    background: rgba(255, 255, 255, 0.95);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+body.light-mode .chat-body {
+    background: var(--bg-main);
+}
+
+body.light-mode .chat-footer {
+    background: rgba(255, 255, 255, 0.95);
+    border-top: 1px solid var(--glass-border);
+}
+
+body.light-mode .chat-footer input {
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: var(--text-primary);
+}
+
+body.light-mode .chat-msg.assistant {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    color: var(--text-secondary);
+}
+
+body.light-mode .chat-msg.user {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+    color: #ffffff;
+}
+
+body.light-mode .chat-msg.assistant pre {
+    background: rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 @keyframes scaleIn {

@@ -27,7 +27,16 @@
                         <span class="badge badge-emerald">Completed</span>
                     }
                 </div>
-                <h4 style="margin-bottom: 12px;">@skill.Title</h4>
+                <h4 style="margin-bottom: 8px;">@skill.Title</h4>
+                @if (!string.IsNullOrEmpty(skill.Description))
+                {
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px; line-height: 1.4;">@skill.Description</p>
+                }
+                else
+                {
+                    <div style="margin-bottom: 16px;"></div>
+                }
+                
                 @if (!completed)
                 {
                     <form method="post" asp-action="CompleteSkill">

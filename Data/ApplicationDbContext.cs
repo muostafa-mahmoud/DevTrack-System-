@@ -22,15 +22,11 @@ namespace DevTrackSystem.Data
         public DbSet<EngineeringTask> EngineeringTasks { get; set; }
         public DbSet<TaskSubmission> TaskSubmissions { get; set; }
 
-        // Legacy alias so existing code using _context.Tasks still compiles
-        public DbSet<TaskItem> Tasks { get; set; }
 
         // ── PROJECT SYSTEM ────────────────────────────────────────────────────────
         public DbSet<DevProject> DevProjects { get; set; }
         public DbSet<ProjectSubmission> ProjectSubmissions { get; set; }
 
-        // Legacy alias
-        public DbSet<Project> Projects { get; set; }
 
         // ── SKILL SCORING ─────────────────────────────────────────────────────────
         public DbSet<UserSkillScore> UserSkillScores { get; set; }
@@ -57,17 +53,11 @@ namespace DevTrackSystem.Data
         // ── ANTI-CHEAT ────────────────────────────────────────────────────────────
         public DbSet<CheatFlag> CheatFlags { get; set; }
 
-        // ── PORTFOLIO ─────────────────────────────────────────────────────────────
-        public DbSet<Portfolio> Portfolios { get; set; }
         
         // ── CERTIFICATIONS ────────────────────────────────────────────────────────
         public DbSet<Certification> Certifications { get; set; }
 
-        // ── ANALYTICS ─────────────────────────────────────────────────────────────
-        public DbSet<UserActivityLog> UserActivityLogs { get; set; }
 
-        // ── MILESTONES (legacy) ───────────────────────────────────────────────────
-        public DbSet<Milestone> Milestones { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -105,12 +95,10 @@ namespace DevTrackSystem.Data
 
             builder.Entity<TrackPhase>()
                 .HasOne(tp => tp.Roadmap)
-                .WithMany(r => r.Milestones)
+                .WithMany(r => r.Phases)
                 .HasForeignKey(tp => tp.RoadmapId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-            // Milestone inherits TrackPhase (TPH by default)
-            builder.Entity<Milestone>().HasBaseType<TrackPhase>();
 
             // ── SkillNode → Track & TrackPhase ─────────────────────────────────────
             builder.Entity<SkillNode>()
@@ -151,12 +139,6 @@ namespace DevTrackSystem.Data
                 .HasForeignKey(ts => ts.TaskId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // ── TaskItem (legacy) → Milestone ──────────────────────────────────────
-            builder.Entity<TaskItem>()
-                .HasOne(t => t.Milestone)
-                .WithMany()
-                .HasForeignKey(t => t.MilestoneId)
-                .OnDelete(DeleteBehavior.NoAction);
 
             // ── DevProject → Track & Roadmap ───────────────────────────────────────
             builder.Entity<DevProject>()
@@ -171,8 +153,6 @@ namespace DevTrackSystem.Data
                 .HasForeignKey(dp => dp.RoadmapId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-            // Project (alias) inherits DevProject (TPH)
-            builder.Entity<Project>().HasBaseType<DevProject>();
 
             // ── ProjectSubmission → User & DevProject ──────────────────────────────
             builder.Entity<ProjectSubmission>()
@@ -255,23 +235,7 @@ namespace DevTrackSystem.Data
                 .HasForeignKey<CheatFlag>(cf => cf.SubmissionId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // ── Portfolio → User (1-to-1) ──────────────────────────────────────────
-            builder.Entity<Portfolio>()
-                .HasOne(p => p.User)
-                .WithMany()
-                .HasForeignKey(p => p.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Entity<Portfolio>()
-                .HasIndex(p => p.UserId)
-                .IsUnique();
-
-            // ── UserActivityLog → User ──────────────────────────────────────────────
-            builder.Entity<UserActivityLog>()
-                .HasOne(ual => ual.User)
-                .WithMany()
-                .HasForeignKey(ual => ual.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
 
             // ── Certification ──────────────────────────────────────────────────────
             builder.Entity<Certification>()

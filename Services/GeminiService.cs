@@ -29,9 +29,23 @@ namespace DevTrackSystem.Services
         {
             if (string.IsNullOrEmpty(_apiKey) || _apiKey == "YOUR_API_KEY_HERE" || _apiKey == "YOUR_GEMINI_API_KEY_HERE")
             {
-                // Return a mock response for local demo/testing if API key is missing
-                await Task.Delay(500); // Simulate network lag
-                return "I'm currently in 'Offline Mode' because the Gemini API Key hasn't been configured in appsettings.json yet. However, I can still guide you: For your current engineering track, focus on mastering architectural patterns and system design. Let me know if you have specific questions about Clean Code or SOLID principles!";
+                // Return a dynamic mock response for local demo/testing if API key is missing
+                await Task.Delay(800); // Simulate network lag
+                
+                string lowerPrompt = prompt.ToLower();
+                if (lowerPrompt.Contains("clean code"))
+                    return "Clean Code is about writing code for humans, not just machines. Focus on meaningful naming, small functions, and avoiding side effects. Have you tried refactoring your latest task with these principles?";
+                
+                if (lowerPrompt.Contains("solid"))
+                    return "The SOLID principles are the bedrock of OOP. Single Responsibility is often the most violated. In your current track, where do you see the most potential for separating concerns?";
+                
+                if (lowerPrompt.Contains("sql") || lowerPrompt.Contains("database"))
+                    return "Database performance often comes down to indexing and avoiding N+1 queries. Are you using Eager Loading in your current implementation? Socratic check: Why might a 'SELECT *' be harmful in a high-scale system?";
+
+                if (lowerPrompt.Contains("react") || lowerPrompt.Contains("frontend"))
+                    return "Frontend architecture is all about state management and component composition. Are you favoring composition over inheritance? How are you handling prop drilling in your complex components?";
+
+                return "I'm currently in 'Offline Mode' (API Key not configured), but as your Mentor, I can still guide you! That's a great question about engineering. To help you better, could you explain your current approach? Socratic hint: Think about the scalability and maintainability of your solution.";
             }
 
             var requestBody = new

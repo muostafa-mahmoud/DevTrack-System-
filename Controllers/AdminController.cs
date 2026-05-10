@@ -1,11 +1,12 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using DevTrackSystem.Data;
 using DevTrackSystem.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
+using System.Linq;
+using System;
 using System.Collections.Generic;
 
 namespace DevTrackSystem.Controllers
@@ -14,10 +15,12 @@ namespace DevTrackSystem.Controllers
     public class AdminController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public AdminController(ApplicationDbContext context)
+        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         public async Task<IActionResult> Index()
@@ -26,15 +29,19 @@ namespace DevTrackSystem.Controllers
             {
                 TotalUsers = await _context.Users.CountAsync(),
                 ActiveTracks = await _context.Tracks.CountAsync(),
-                TotalSubmissions = await _context.TaskSubmissions.CountAsync(),
-                RecentCheatingFlags = await _context.CheatFlags.Include(f => f.Submission).ThenInclude(s => s.User).OrderByDescending(f => f.DetectedAt).Take(5).ToListAsync(),
+                PendingProjectReviews = await _context.ProjectSubmissions.CountAsync(s => s.ReviewStatus == ProjectReviewStatus.UnderReview),
+                TotalJobMatches = await _context.JobApplications.CountAsync(),
                 TopPerformingCandidates = await _context.UserSkillScores
                     .Include(s => s.User)
                     .OrderByDescending(s => s.SkillScore)
                     .Take(5)
                     .ToListAsync(),
-                TotalJobMatches = await _context.JobApplications.CountAsync(),
-                PendingProjectReviews = await _context.ProjectSubmissions.CountAsync(s => s.ReviewStatus == ProjectReviewStatus.UnderReview)
+                RecentCheatingFlags = await _context.CheatFlags
+                    .Include(f => f.Submission)
+                    .ThenInclude(s => s.User)
+                    .Where(f => !f.IsResolved)
+                    .Take(5)
+                    .ToListAsync()
             };
 
             return View(stats);
@@ -42,28 +49,37 @@ namespace DevTrackSystem.Controllers
 
         public async Task<IActionResult> Users()
         {
-            var users = await _context.Users
-                .Select(u => new UserManagementViewModel
-                {
-                    Id = u.Id,
-                    Name = u.Name,
-                    Email = u.Email,
-                    ActiveTrack = _context.UserTracks.Where(ut => ut.UserId == u.Id).Select(ut => ut.Track.Name).FirstOrDefault() ?? "None",
-                    TotalSubmissions = _context.TaskSubmissions.Count(s => s.UserId == u.Id),
-                    ReadinessScore = _context.UserSkillScores.Where(s => s.UserId == u.Id).Any() ? _context.UserSkillScores.Where(s => s.UserId == u.Id).Average(s => s.SkillScore) : 0
-                })
-                .ToListAsync();
+            var users = await _context.Users.ToListAsync();
+            var userTracks = await _context.UserTracks.Include(ut => ut.Track).ToListAsync();
+            var submissions = await _context.TaskSubmissions.ToListAsync();
+            var skillScores = await _context.UserSkillScores.ToListAsync();
 
-            return View(users);
+            var viewModel = users.Select(u => new UserManagementViewModel
+            {
+                Id = u.Id,
+                Name = u.Name,
+                Email = u.Email,
+                ActiveTrack = userTracks.FirstOrDefault(ut => ut.UserId == u.Id)?.Track?.Name ?? "No Track",
+                TotalSubmissions = submissions.Count(s => s.UserId == u.Id),
+                ReadinessScore = skillScores.Where(s => s.UserId == u.Id).Average(s => (double?)s.SkillScore) ?? 0
+            }).ToList();
+
+            return View(viewModel);
+        }
+
+        public async Task<IActionResult> Tracks()
+        {
+            var tracks = await _context.Tracks.ToListAsync();
+            return View(tracks);
         }
 
         public async Task<IActionResult> ProjectReviews()
         {
             var submissions = await _context.ProjectSubmissions
-                .Include(s => s.User)
                 .Include(s => s.Project)
+                .Include(s => s.User)
                 .Where(s => s.ReviewStatus == ProjectReviewStatus.UnderReview)
-                .OrderBy(s => s.SubmittedAt)
+                .OrderByDescending(s => s.SubmittedAt)
                 .ToListAsync();
 
             return View(submissions);
@@ -75,44 +91,61 @@ namespace DevTrackSystem.Controllers
             var submission = await _context.ProjectSubmissions.FindAsync(submissionId);
             if (submission == null) return NotFound();
 
-            submission.ReviewStatus = ProjectReviewStatus.Approved;
             submission.Score = score;
             submission.ReviewFeedback = feedback;
+            submission.ReviewStatus = ProjectReviewStatus.Approved;
 
             await _context.SaveChangesAsync();
             return RedirectToAction("ProjectReviews");
         }
 
-        public async Task<IActionResult> Tracks()
-        {
-            var tracks = await _context.Tracks.ToListAsync();
-            return View(tracks);
-        }
-
-        public IActionResult CreateTrack() => View();
-
         [HttpPost]
-        public async Task<IActionResult> CreateTrack(Track track)
+        public async Task<IActionResult> DeleteTrack(int id)
         {
-            if (ModelState.IsValid)
+            var track = await _context.Tracks.FindAsync(id);
+            if (track != null)
             {
-                _context.Tracks.Add(track);
+                _context.Tracks.Remove(track);
                 await _context.SaveChangesAsync();
-                return RedirectToAction("Tracks");
             }
-            return View(track);
+            return RedirectToAction("Tracks");
         }
 
         [HttpPost]
         public async Task<IActionResult> ResolveFlag(int flagId, bool isValid)
         {
             var flag = await _context.CheatFlags.FindAsync(flagId);
-            if (flag == null) return NotFound();
-
-            _context.CheatFlags.Remove(flag);
-            await _context.SaveChangesAsync();
-
+            if (flag != null)
+            {
+                flag.IsResolved = true;
+                await _context.SaveChangesAsync();
+            }
             return Json(new { success = true });
+        }
+
+        // --- Database Control Dashboard ---
+
+        public async Task<IActionResult> Database()
+        {
+            var stats = new DatabaseStatsViewModel
+            {
+                UserCount = await _context.Users.CountAsync(),
+                TrackCount = await _context.Tracks.CountAsync(),
+                TaskCount = await _context.EngineeringTasks.CountAsync(),
+                SubmissionCount = await _context.TaskSubmissions.CountAsync(),
+                ProjectCount = await _context.DevProjects.CountAsync(),
+                SkillNodeCount = await _context.SkillNodes.CountAsync()
+            };
+
+            return View(stats);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ResetDatabase()
+        {
+            await _context.Database.EnsureDeletedAsync();
+            await _context.Database.EnsureCreatedAsync();
+            return RedirectToAction("Database");
         }
     }
 
@@ -120,11 +153,10 @@ namespace DevTrackSystem.Controllers
     {
         public int TotalUsers { get; set; }
         public int ActiveTracks { get; set; }
-        public int TotalSubmissions { get; set; }
-        public int TotalJobMatches { get; set; }
         public int PendingProjectReviews { get; set; }
-        public List<CheatFlag> RecentCheatingFlags { get; set; }
+        public int TotalJobMatches { get; set; }
         public List<UserSkillScore> TopPerformingCandidates { get; set; }
+        public List<CheatFlag> RecentCheatingFlags { get; set; }
     }
 
     public class UserManagementViewModel
@@ -135,5 +167,15 @@ namespace DevTrackSystem.Controllers
         public string ActiveTrack { get; set; }
         public int TotalSubmissions { get; set; }
         public double ReadinessScore { get; set; }
+    }
+
+    public class DatabaseStatsViewModel
+    {
+        public int UserCount { get; set; }
+        public int TrackCount { get; set; }
+        public int TaskCount { get; set; }
+        public int SubmissionCount { get; set; }
+        public int ProjectCount { get; set; }
+        public int SkillNodeCount { get; set; }
     }
 }

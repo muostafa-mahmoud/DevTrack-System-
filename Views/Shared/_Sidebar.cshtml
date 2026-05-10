@@ -41,7 +41,8 @@
     {
         <div class="sidebar-section">Admin</div>
         <nav class="sidebar-nav">
-            <a href="/Admin" class="sidebar-link @(controller == "Admin" ? "active" : "")"><i class="fas fa-shield-alt"></i> System</a>
+            <a href="/Admin" class="sidebar-link @(controller == "Admin" && action == "Index" ? "active" : "")"><i class="fas fa-shield-alt"></i> System</a>
+            <a href="/Admin/Database" class="sidebar-link @(controller == "Admin" && action == "Database" ? "active" : "")"><i class="fas fa-database"></i> Database</a>
             <a href="/Generator" class="sidebar-link @(controller == "Generator" ? "active" : "")"><i class="fas fa-magic"></i> Generator</a>
         </nav>
     }

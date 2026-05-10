@@ -16,13 +16,13 @@
             <div style="position: relative; width: 120px; height: 120px;">
                 <svg viewBox="0 0 36 36" style="transform: rotate(-90deg);">
                     <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="3" />
-                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--accent-cyan)" stroke-width="3" stroke-dasharray="75, 100" />
+                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--accent-cyan)" stroke-width="3" stroke-dasharray="@ViewBag.OverallAlignment, 100" />
                 </svg>
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: 800;">75%</div>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: 800;">@ViewBag.OverallAlignment%</div>
             </div>
             <div>
-                <h4 style="color: var(--accent-cyan); margin-bottom: 4px;">Strong Alignment</h4>
-                <p style="color: var(--text-muted); font-size: 0.85rem;">Your skills in <strong>@ViewBag.TrackName</strong> match 75% of current high-growth market requirements.</p>
+                <h4 style="color: var(--accent-cyan); margin-bottom: 4px;">Market Alignment</h4>
+                <p style="color: var(--text-muted); font-size: 0.85rem;">Your skills in <strong>@ViewBag.TrackName</strong> match @ViewBag.OverallAlignment% of current high-growth market requirements.</p>
             </div>
         </div>
     </div>

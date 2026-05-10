@@ -13,8 +13,11 @@
         <div class="blob blob-2"></div>
         <div class="blob blob-3"></div>
     </div>
-    <div class="app-shell">
-        @await Html.PartialAsync("_Sidebar")
+    <div class="app-shell @(User.Identity.IsAuthenticated ? "" : "no-sidebar")">
+        @if (User.Identity.IsAuthenticated)
+        {
+            @await Html.PartialAsync("_Sidebar")
+        }
 
         <div class="main-content">
             @await Html.PartialAsync("_Topbar")
@@ -24,7 +27,10 @@
             </div>
         </div>
 
-        @await Html.PartialAsync("_ChatWidget")
+        @if (User.Identity.IsAuthenticated)
+        {
+            @await Html.PartialAsync("_ChatWidget")
+        }
     </div>
 
     <script>
